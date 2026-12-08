@@ -76,7 +76,7 @@
   function layerDisplayNumber(layers, index) {
     if (!Array.isArray(layers) || typeof index !== 'number' || !layers[index] || layers[index].isTimelinePlayback) return null;
     let n = 0;
-    for (let i = 0; i <= index; i++) if (!layers[i].isTimelinePlayback) n++;
+    for (let i = 0; i <= index; i++) if (!layers[i].isTimelinePlayback && !layers[i].isTruchet) n++;
     return n;
   }
   function isKeyframe(timeline, index) { return !!(timeline && Array.isArray(timeline.keyframeLayerIds) && timeline.keyframeLayerIds.indexOf(index) >= 0); }
@@ -94,6 +94,7 @@
     cells['chip:base'] = { name: T['layers.base'], state: active === 'base' ? T['layers.chip.active'] : T['layers.chip.inactive'], label: T['layers.base'] };
     layers.forEach(function (layer, i) {
       if (layer.isTimelinePlayback) return;
+      if (layer.isTruchet) return;
       const n = layerDisplayNumber(layers, i), kf = isKeyframe(timeline, i), visible = !!layer.enabled;
       rows.push({ key: 'l' + i, kind: 'layer', index: i, active: active === i, number: n, hidden: !visible, visible: visible, keyframe: kf });
       const nm = T['layers.layer'](n);
@@ -497,6 +498,7 @@
     };
   }
   function sync() {
+    if (typeof Truchet !== 'undefined') Truchet.sync();
     const st = readState(), sig = tableSignature(st);
     if (sig !== sigNow) { sigNow = sig; lastModel = layerTableModel(st); render(lastModel); }
     refreshName();
