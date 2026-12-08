@@ -59,14 +59,29 @@ function drawTessellation() {
 function _autoFillAny() { return typeof autoFillAnySheet === 'function' && autoFillAnySheet(); }
 // task 184 }
 
+// Truchet area fill pass (stage 2): while true, drawShapeCell() draws nothing (the independent layer pass then draws only the face fills).
+let _fillPassOnly = false;
+// The `override` of an additional layer's independent tile pass (one place for the layer pass and the fill pass).
+function _layerOverride(layer) {
+    return { outerCorners: layer.outerCorners, centroid: layer.centroid, connections: layer._morphConnections || layer.connections, nodes: layer._morphNodes || layer.nodes, offsetX: layer.offsetX, offsetY: layer.offsetY, rotation: layer.rotation, shape: layer.shape, symmetryMode: layer.symmetryMode };
+}
+
 function _drawTessellationCore() {
     // Computed once per redraw (not per tile - see computeCellFaces()'s
     // own cost) when the base sheet's face-fill toggle is on (roadmap
     // 1.10a step 5/6's rendering hookup); each tile*() function draws
     // this same face set at every tile position via drawFaceFillsAtTile().
-    const cellFaces = (showFaces && !(activeNetWarp && !activeNetWarp.field)) ? computeCellFaces(connections, nodes, faceAssignmentsFor('base'), faceHighlightKeyFor('base')) : null;   // task 184: no opts argument - computeCellFaces() takes the sheet's own auto-fill flag
+    // Truchet area fill pass: with a complete Truchet layer (Truchet.fillPass(), null otherwise = every path below byte for byte as before) the layer's own faces are drawn first,
+    // before ALL lines, and the base draws no face fills (they are in the layer's faces: its background faces and the base colours under them).
+    const fillPass = typeof Truchet !== 'undefined' ? Truchet.fillPass() : null;
+    const cellFaces = (!fillPass && showFaces && !(activeNetWarp && !activeNetWarp.field)) ? computeCellFaces(connections, nodes, faceAssignmentsFor('base'), faceHighlightKeyFor('base')) : null;   // task 184: no opts argument - computeCellFaces() takes the sheet's own auto-fill flag
     // Single/Tiled warps refuse layer faces; a FIELD keeps them for layers whose grid IS the base's (computeLayerCellFaces() filters)
     const layerCellFaces = (activeNetWarp && !activeNetWarp.field) ? null : computeLayerCellFaces();
+    if (fillPass) {
+        if (layerCellFaces) layerCellFaces.delete(fillPass.index);
+        _fillPassOnly = true;
+        try { tileFor(fillPass.layer.shape)(fillPass.faces, null, _layerOverride(fillPass.layer)); } finally { _fillPassOnly = false; }
+    }
     tileFor(currentShape)(cellFaces, layerCellFaces);
 
     // Roadmap 1.12 stage 1: an additional layer whose OWN scale differs
@@ -142,7 +157,7 @@ function _drawTessellationCore() {
         // and this same layer between Set Start/End and the next Play/
         // scrub) falls back to the layer's own live nodes/connections,
         // byte-identical to before this stage.
-        const override = { outerCorners: layer.outerCorners, centroid: layer.centroid, connections: layer._morphConnections || layer.connections, nodes: layer._morphNodes || layer.nodes, offsetX: layer.offsetX, offsetY: layer.offsetY, rotation: layer.rotation, shape: layer.shape, symmetryMode: layer.symmetryMode };
+        const override = _layerOverride(layer);
         const thisLayerFaces = (layerCellFaces && layerCellFaces.has(i)) ? layerCellFaces.get(i) : null;
         tileFor(layer.shape)(thisLayerFaces, null, override);
     });
@@ -180,10 +195,16 @@ function computeLayerCellFaces() {
     // there is deliberately no shape/mode guard here any more.
     // On a Field warp only a layer whose grid IS the base's is eligible (re-read per call: a live-animated layer can leave it)
     const fieldOnly = !!(activeNetWarp && activeNetWarp.field);
-    const active = additionalLayers.filter(l => l.enabled && layerShowsFaces(l) && l.shapeSizeFactor === shapeSizeFactor && (l.rotation || 0) === 0 && (!fieldOnly || layerGridMatchesBase(l)));
+    const quarter = l => l.isTruchet === true && l.shape === currentShape && ['square', 'hex', 'triangle'].includes(l.shape) && l.quarterFaces &&
+        typeof Truchet !== 'undefined' && Truchet.state?.layer === l;
+    const active = additionalLayers.filter(l => l.enabled && layerShowsFaces(l) && (quarter(l) || l.shapeSizeFactor === shapeSizeFactor && (l.rotation || 0) === 0 && (!fieldOnly || layerGridMatchesBase(l))));
     if (active.length === 0) return null;
     const map = new Map();
     additionalLayers.forEach((layer, i) => {
+        if (layer.enabled && layerShowsFaces(layer) && quarter(layer)) {
+            map.set(i, layer.quarterFaces);
+            return;
+        }
         // Roadmap 1.12 stage 1 (node-resolution fix): layer.nodes passed
         // through explicitly - computeCellFaces() no longer silently
         // resolves this layer's connections against the global nodes
@@ -290,6 +311,7 @@ function getMeshWidth() {
 // directly above - this function never branches on it itself, only
 // forwards it.
 function drawShapeCell(connSet, tileCentroid, flip180 = false, nodeArr = nodes, rotationDeg = 0, mirrorAxisOverride, shapeOverride, symmetryModeOverride) {
+    if (_fillPassOnly) return;   // Truchet area fill pass: faces only, the lines come later
     for (const conn of connSet) {
         if (conn.length === 2) {
             const n1 = nodeArr.find(n => n.id === conn[0]);
@@ -375,6 +397,7 @@ function drawAdditionalLayers(tileCentroid, flip180 = false, layerCellFaces = nu
         // complement of drawTessellation()'s own updated condition, see
         // there.
         if (layer.shapeSizeFactor !== shapeSizeFactor || (layer.rotation || 0) !== 0 || layer.shape !== currentShape || _autoFillAny()) return;   // task 184: the own pass (see _drawTessellationCore) draws every layer when any sheet has auto-fill
+        if (flip180 && layer.isTruchet === true && layer.shape === 'triangle' && layer.quarterResult && layer.quarterResult.fullCell === true) return;   // content = the whole cell: no turned down triangle
         const layerTileC = layerTileCentroid(tileCentroid, layer);
         if (layerCellFaces && layerCellFaces.has(i)) drawFaceFillsAtTile(layerCellFaces.get(i), layerTileC, flip180);
         // Roadmap 1.12 stage 1 (node-resolution fix): this layer's own
@@ -529,7 +552,8 @@ function latticeIJBoundsCovering(v1, v2, origin, rectCorners) {
 function coveredRectCorners() {
     if (closedNetActive()) return closedNetRectCorners();
     const m = maxLayerOffset();
-    const x0 = -m.x, y0 = -m.y, x1 = width + m.x, y1 = height + m.y;
+    const shift = typeof Truchet !== 'undefined' ? Truchet.appliedViewShift() : null;
+    const x0 = -m.x - (shift?.x || 0), y0 = -m.y - (shift?.y || 0), x1 = width + m.x - (shift?.x || 0), y1 = height + m.y - (shift?.y || 0);
     return [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
 }
 
@@ -608,9 +632,18 @@ function tileHex(cellFaces, layerCellFaces, override) {
     const v1 = { x: c2.x - c0.x, y: c2.y - c0.y };
     const v2 = { x: c4.x - c0.x, y: c4.y - c0.y };
     const b = latticeIJBounds(v1, v2, ctr, coveredRectCorners(), 3);
+    // Nur der unabhängige Canvas-Pass der aktuell verwalteten Hex-Truchet-Ebene.
+    const managed = override && typeof Truchet !== 'undefined' && Truchet.state?.layer;
+    const outside = managed?.isTruchet === true && managed.shape === 'hex' && override.shape === 'hex' &&
+        managed.connections === connSet && managed.nodes === nodeArr && managed.outerCorners === override.outerCorners &&
+        !additionalLayers.some(l => l !== managed && (l._morphNodes || l.nodes) === nodeArr) &&
+        !rotationDeg && symmetryModeOverride === 'none' && !activeNetWarp && curveType.kind === 'straight' &&
+        !segmentCollector && !svgPathCollector && typeof drawingContext !== 'undefined' &&
+        Truchet.hexCanvasBounds(drawingContext, centroid, nodeArr, cellFaces, lineStyle.weight);
     for (let i = b.iMin; i <= b.iMax; i++) {
         for (let j = b.jMin; j <= b.jMax; j++) {
             const tileC = { x: ctr.x + i * v1.x + j * v2.x + layerOffsetX, y: ctr.y + i * v1.y + j * v2.y + layerOffsetY };
+            if (outside && outside(tileC)) continue;
             if (cellFaces) drawFaceFillsAtTile(cellFaces, tileC, false);
             drawShapeCell(connSet, tileC, false, nodeArr, rotationDeg, mirrorAxisOverride, shapeOverride, symmetryModeOverride);
             if (!override) drawAdditionalLayers(tileC, false, layerCellFaces);
@@ -729,6 +762,10 @@ function tileTriangle(cellFaces, layerCellFaces, override) {
         : outerCorners;
     const mirrorAxisOverride = override ? mirrorAxisDir(oc, override.centroid, shapeOverride) : undefined;
 
+    // Managed Truchet layer whose content is the whole cell (up and down triangle): no turned down triangle (see the loop below).
+    const managed = override && typeof Truchet !== 'undefined' && Truchet.state?.layer;
+    const fullCell = !!(managed && managed.isTruchet === true && managed.shape === 'triangle' && managed.outerCorners === override.outerCorners &&
+        managed.quarterResult && managed.quarterResult.fullCell === true);
     const A = oc[0], B = oc[1], C = oc[2];
     const v1 = { x: (C.x - B.x) * (1 + horizontalAdjust), y: (C.y - B.y) * (1 + horizontalAdjust) };
     const v2 = { x: (C.x - A.x) * (1 + verticalAdjust), y: (C.y - A.y) * (1 + verticalAdjust) };
@@ -767,6 +804,7 @@ function tileTriangle(cellFaces, layerCellFaces, override) {
             if (!override) drawAdditionalLayers(centerUp, false, layerCellFaces);
 
             // Umgedrehtes Dreieck
+            if (fullCell) continue;
             const centerDown = { x: anchor.x + downOffset.x + layerOffsetX, y: anchor.y + downOffset.y + layerOffsetY };
             if (cellFaces) drawFaceFillsAtTile(cellFaces, centerDown, true);
             drawShapeCell(connSet, centerDown, true, nodeArr, rotationDeg, mirrorAxisOverride, shapeOverride, symmetryModeOverride);

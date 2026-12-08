@@ -8,7 +8,7 @@
   <!-- Typeface, tokens, body font stack and .control-group live in
        style.css (UI rework Phase 0); do not redeclare them below. -->
   <link rel="preload" href="https://bachmann-paulsen.de/fonts/suisseintl-book.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20270109hintergrund">
+  <link rel="stylesheet" href="style.css?v=20270112flaeche">
   <!-- Cache-busting for the ES-module graph behind core/farborgel-selection.mjs (below). The <script src> tags in
        this file carry ?v= by hand-bump (CLAUDE.md), but a module's own `import ... from './x.mjs'` cannot: this
        import map is the one place that gives every module in that graph the same ?v= as everything else (bump it
@@ -19,16 +19,18 @@
   <script type="importmap">
     {
     "imports": {
-      "./color-harmony/ui/composition.mjs": "./color-harmony/ui/composition.mjs?v=20270109hintergrund",
-      "./color-harmony/ui/HarmonySelection.mjs": "./color-harmony/ui/HarmonySelection.mjs?v=20270109hintergrund",
-      "./color-harmony/ui/DisplayCalibration.mjs": "./color-harmony/ui/DisplayCalibration.mjs?v=20270109hintergrund",
-      "./color-harmony/ui/FullColorCalibration.mjs": "./color-harmony/ui/FullColorCalibration.mjs?v=20270109hintergrund",
-      "./core/farborgel-engine.mjs": "./core/farborgel-engine.mjs?v=20270109hintergrund"
+      "./color-harmony/ui/composition.mjs": "./color-harmony/ui/composition.mjs?v=20270112flaeche",
+      "./color-harmony/ui/HarmonySelection.mjs": "./color-harmony/ui/HarmonySelection.mjs?v=20270112flaeche",
+      "./color-harmony/ui/DisplayCalibration.mjs": "./color-harmony/ui/DisplayCalibration.mjs?v=20270112flaeche",
+      "./color-harmony/ui/FullColorCalibration.mjs": "./color-harmony/ui/FullColorCalibration.mjs?v=20270112flaeche",
+      "./core/farborgel-engine.mjs": "./core/farborgel-engine.mjs?v=20270112flaeche"
     }
     }
   </script>
 
   <style>
+    #truchet-axis-icon { display: inline-flex; }
+
     body {
       background: var(--background);
       color: var(--text);
@@ -695,6 +697,55 @@
        canvas tap detector (pointerdown on #canvas-container only) never see them. Paste Pattern is Form-tab only (.rail-form-only, style.css). Help stays in the header. -->
   <!-- The layer tiles (Base + additional layers + "+") are NOT in this rail: they are the layer table, the layer rail and the layer strip (beside and under the canvas). -->
   <div class="canvas-row">
+      <!-- The Truchet bar: ONE row (toggle, group, orientation, matching, repeat size, seed; the last four are steppers or a switch) and a status line under it. The group and the orientation are steppers (UI.stepper, ui-truchet.js) around hidden
+           carriers: the hidden selects keep the per-option lock and description, the hidden inputs carry the step. -->
+      <div id="truchet-bar" role="group" aria-label="Truchet" data-i18n-label="truchet.name" hidden>
+        <div class="truchet-row">
+          <button type="button" class="icon-btn" id="truchet-toggle" aria-label="Truchet an oder aus" aria-pressed="false"></button>
+          <div id="truchet-family" class="stepper" role="group" aria-label="Wallpaper-Gruppe">
+            <svg class="ico stepper-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L21 12 L12 21 L3 12 Z M12 3 V21 M3 12 H21"/></svg>
+            <span id="truchet-group" class="stepper-display" role="spinbutton" tabindex="0" aria-label="Wallpaper-Gruppe">p1</span>
+            <input type="hidden" id="truchet-group-value" value="0">
+            <select id="truchet-choices" aria-label="Wallpaper-Gruppe" hidden></select>
+            <div class="stepper-chevrons">
+            <button class="stepper-btn" type="button" id="truchet-next" data-dir="1" title="Nächste Gruppe" aria-label="Nächste Gruppe"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg></button>
+            <button class="stepper-btn" type="button" id="truchet-prev" data-dir="-1" title="Vorige Gruppe" aria-label="Vorige Gruppe"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg></button>
+          </div>
+          </div>
+          <div id="truchet-orientation" class="stepper" role="group" aria-label="Orientierung" hidden>
+            <span id="truchet-axis-icon" class="stepper-icon" aria-hidden="true"></span>
+            <span id="truchet-axis-display" class="stepper-display" role="spinbutton" tabindex="0" aria-label="Orientierung">–</span>
+            <input type="hidden" id="truchet-axis-value" value="0">
+            <select id="truchet-axis" aria-label="Orientierung" hidden></select>
+            <div class="stepper-chevrons">
+            <button class="stepper-btn" type="button" id="truchet-axis-next" data-dir="1" title="Nächste Orientierung" aria-label="Nächste Orientierung"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg></button>
+            <button class="stepper-btn" type="button" id="truchet-axis-prev" data-dir="-1" title="Vorige Orientierung" aria-label="Vorige Orientierung"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg></button>
+          </div>
+          </div>
+          <button type="button" class="icon-btn" id="truchet-match" aria-pressed="false" aria-label="Anschluss" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="12" height="8" rx="4"/><rect x="10" y="8" width="12" height="8" rx="4"/></svg></button>
+          <div id="truchet-size-stepper" class="stepper" role="group" aria-label="Masche" hidden>
+            <svg class="ico stepper-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 H14 V14 H4 Z M10 10 H20 V20 H10 Z"/></svg>
+            <span id="truchet-size-display" class="stepper-display" role="spinbutton" tabindex="0" aria-label="Masche">2</span>
+            <input id="truchet-size" type="number" min="2" step="1" value="2" hidden tabindex="-1" aria-hidden="true">
+            <div class="stepper-chevrons">
+              <button class="stepper-btn" type="button" id="truchet-size-next" data-dir="1" title="Masche größer" aria-label="Masche größer"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg></button>
+              <button class="stepper-btn" type="button" id="truchet-size-prev" data-dir="-1" title="Masche kleiner" aria-label="Masche kleiner"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg></button>
+            </div>
+          </div>
+          <div id="truchet-seed-stepper" class="stepper" role="group" aria-label="Seed">
+            <svg class="ico stepper-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L7 20 M17 4 L15 20 M4 9 H20 M3 15 H19"/></svg>
+            <input id="truchet-seed" type="number" step="1" value="0" aria-label="Seed">
+            <div class="stepper-chevrons">
+              <button class="stepper-btn" type="button" id="truchet-seed-next" data-dir="1" title="Nächster Seed" aria-label="Nächster Seed"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg></button>
+              <button class="stepper-btn" type="button" id="truchet-seed-prev" data-dir="-1" title="Voriger Seed" aria-label="Voriger Seed"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="truchet-statusline">
+          <span id="truchet-status" role="status"></span>
+          <button type="button" class="truchet-cancel is-idle" id="truchet-cancel" aria-label="Abbrechen" title="Abbrechen"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button>
+        </div>
+      </div>
       <div id="canvas-container"></div>
       <!-- The timeline strip (layer-table commit 6): Play, the scrub bar (one decorative diamond mark per keyframe), the ONE Include net switch and "Mehr" (which shows #timeline-group below:
            the keyframe list with its "Net" and remove buttons, the net status, the line pairing editor, the status line, and "Zeitleiste entfernen"). Built by ui-timeline.js; a flex item of the phone's
@@ -1731,60 +1782,62 @@
        and the reasons of disabled controls, the stepper limits, ... all arrive here; nothing moves the layout. -->
   <div id="ui-notices" class="notices" role="status" aria-live="polite"></div>
 
-  <script src="vendor/p5-1.9.0.js?v=20270109hintergrund"></script>
-  <script src="core/forms.js?v=20270109hintergrund"></script>
-  <script src="core/state.js?v=20270109hintergrund"></script>
-  <script src="core/symmetry.js?v=20270109hintergrund"></script>
-  <script src="core/curves.js?v=20270109hintergrund"></script>
-  <script src="core/netwarp.js?v=20270109hintergrund"></script>
-  <script src="core/tiling.js?v=20270109hintergrund"></script>
-  <script src="core/faces.js?v=20270109hintergrund"></script>
-  <script src="core/orbits.js?v=20270109hintergrund"></script>
-  <script src="core/glossary.js?v=20270109hintergrund"></script>
-  <script src="core/color.js?v=20270109hintergrund"></script>
-  <script src="core/facecolor.js?v=20270109hintergrund"></script>
-  <script src="core/farborgel-bridge.js?v=20270109hintergrund"></script>
-  <script src="core/export.js?v=20270109hintergrund"></script>
-  <script src="core/anim-export.js?v=20270109hintergrund"></script>
-  <script src="core/symmetry-toggles.js?v=20270109hintergrund"></script>
-  <script src="core/spatial-morph.js?v=20270109hintergrund"></script>
-  <script src="core/spatial-morph-render.js?v=20270109hintergrund"></script>
-  <script src="core/session.js?v=20270109hintergrund"></script>
-  <script src="core/session-apply.js?v=20270109hintergrund"></script>
-  <script src="core/session-store.js?v=20270109hintergrund"></script>
-  <script src="core/session-writer.js?v=20270109hintergrund"></script>
-  <script src="core/pointer-tap.js?v=20270109hintergrund"></script>
-  <script src="core/pick-node.js?v=20270109hintergrund"></script>
-  <script src="sketch.js?v=20270109hintergrund"></script>
-  <script src="nav.js?v=20270109hintergrund"></script>
-  <script src="ui-i18n.js?v=20270109hintergrund"></script>
-  <script src="ui.js?v=20270109hintergrund"></script>
-  <script src="ui-mode.js?v=20270109hintergrund"></script>
-  <script src="ui-form.js?v=20270109hintergrund"></script>
-  <script src="ui-layer.js?v=20270109hintergrund"></script>
-  <script src="ui-timeline.js?v=20270109hintergrund"></script>
-  <script src="ui-layers.js?v=20270109hintergrund"></script>
-  <script src="ui-morph.js?v=20270109hintergrund"></script>
-  <script src="ui-net-readout.js?v=20270109hintergrund"></script>
-  <script src="ui-net-art.js?v=20270109hintergrund"></script>
-  <script src="ui-net.js?v=20270109hintergrund"></script>
-  <script src="ui-farbe.js?v=20270109hintergrund"></script>
-  <script src="ui-rail.js?v=20270109hintergrund"></script>
-  <script src="ui-lines.js?v=20270109hintergrund"></script>
-  <script src="ui-export.js?v=20270109hintergrund"></script>
+  <script src="vendor/p5-1.9.0.js?v=20270112flaeche"></script>
+  <script src="core/forms.js?v=20270112flaeche"></script>
+  <script src="core/state.js?v=20270112flaeche"></script>
+  <script src="core/symmetry.js?v=20270112flaeche"></script>
+  <script src="core/curves.js?v=20270112flaeche"></script>
+  <script src="core/netwarp.js?v=20270112flaeche"></script>
+  <script src="core/tiling.js?v=20270112flaeche"></script>
+  <script src="core/faces.js?v=20270112flaeche"></script>
+  <script src="core/orbits.js?v=20270112flaeche"></script>
+  <script src="core/glossary.js?v=20270112flaeche"></script>
+  <script src="core/color.js?v=20270112flaeche"></script>
+  <script src="core/facecolor.js?v=20270112flaeche"></script>
+  <script src="core/farborgel-bridge.js?v=20270112flaeche"></script>
+  <script src="core/export.js?v=20270112flaeche"></script>
+  <script src="core/anim-export.js?v=20270112flaeche"></script>
+  <script src="core/symmetry-toggles.js?v=20270112flaeche"></script>
+  <script src="core/spatial-morph.js?v=20270112flaeche"></script>
+  <script src="core/spatial-morph-render.js?v=20270112flaeche"></script>
+  <script src="core/truchet.js?v=20270112flaeche"></script>
+  <script src="core/session.js?v=20270112flaeche"></script>
+  <script src="core/session-apply.js?v=20270112flaeche"></script>
+  <script src="core/session-store.js?v=20270112flaeche"></script>
+  <script src="core/session-writer.js?v=20270112flaeche"></script>
+  <script src="core/pointer-tap.js?v=20270112flaeche"></script>
+  <script src="core/pick-node.js?v=20270112flaeche"></script>
+  <script src="sketch.js?v=20270112flaeche"></script>
+  <script src="nav.js?v=20270112flaeche"></script>
+  <script src="ui-i18n.js?v=20270112flaeche"></script>
+  <script src="ui.js?v=20270112flaeche"></script>
+  <script src="ui-mode.js?v=20270112flaeche"></script>
+  <script src="ui-form.js?v=20270112flaeche"></script>
+  <script src="ui-layer.js?v=20270112flaeche"></script>
+  <script src="ui-timeline.js?v=20270112flaeche"></script>
+  <script src="ui-layers.js?v=20270112flaeche"></script>
+  <script src="ui-morph.js?v=20270112flaeche"></script>
+  <script src="ui-truchet.js?v=20270112flaeche"></script>
+  <script src="ui-net-readout.js?v=20270112flaeche"></script>
+  <script src="ui-net-art.js?v=20270112flaeche"></script>
+  <script src="ui-net.js?v=20270112flaeche"></script>
+  <script src="ui-farbe.js?v=20270112flaeche"></script>
+  <script src="ui-rail.js?v=20270112flaeche"></script>
+  <script src="ui-lines.js?v=20270112flaeche"></script>
+  <script src="ui-export.js?v=20270112flaeche"></script>
   <!-- The phone layout (phone layout, commit 1a): the DATA, then the ENGINE. Both load after every ui-*.js (the strips are built, the handlers are bound) and before the window load event, which is when p5 runs setup().
        The engine applies on the first 'tabchange' (nav.js, on DOMContentLoaded) and re-parents existing controls below 768px; see ui-phone.js. -->
   <!-- Commit 2 (the Farbe tab): the chip view of the face trails (the "Spuren" sub-tab). It reads the hidden model #face-colors-list and makes #ph-trail-chips / #ph-trail-stepper in a hidden holder; the engine moves them
        into the panel. It must load after ui-farbe.js (UI.onSync order: the model rows are rebuilt first) and before ui-phone-config.js. -->
-  <script src="ui-phone-chips.js?v=20270109hintergrund"></script>
-  <script src="ui-phone-timeline.js?v=20270109hintergrund"></script>
-  <script src="ui-phone-pairing.js?v=20270109hintergrund"></script>
-  <script src="ui-phone-config.js?v=20270109hintergrund"></script>
-  <script src="ui-phone.js?v=20270109hintergrund"></script>
+  <script src="ui-phone-chips.js?v=20270112flaeche"></script>
+  <script src="ui-phone-timeline.js?v=20270112flaeche"></script>
+  <script src="ui-phone-pairing.js?v=20270112flaeche"></script>
+  <script src="ui-phone-config.js?v=20270112flaeche"></script>
+  <script src="ui-phone.js?v=20270112flaeche"></script>
   <!-- Group D Phase B4: exposes window.farborgelBuildHarmonySelection (core/farborgel-selection.mjs)
        for ui-farbe.js/sketch.js (classic scripts) to call - a module script coexists fine with the
        classic p5-bootstrap scripts above (real-browser verified, no conflicts). -->
-  <script type="module" src="core/farborgel-selection.mjs?v=20270109hintergrund"></script>
+  <script type="module" src="core/farborgel-selection.mjs?v=20270112flaeche"></script>
   <!-- Dark Mode toggle removed from UI - body never gets the .dark class,
        so the app stays permanently in Light Mode (the var(--background)/
        var(--text) defaults in :root). The body.dark CSS variable overrides
