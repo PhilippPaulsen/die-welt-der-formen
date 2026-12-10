@@ -1,0 +1,46 @@
+# Third-party licences
+
+The code of this repository is under the MIT licence (`LICENSE`). This file lists the third-party code it ships or loads.
+Stand: 2026-12-10 (Task 223). Entries marked **zu prüfen** are not yet fully backed or still have an open question.
+
+## Shipped in this repository
+
+| Name | Version | Licence | Source / URL | Licence text |
+|---|---|---|---|---|
+| p5.js | 1.9.0 (`studio/vendor/p5-1.9.0.js`, non-minified `lib/p5.js`) | LGPL-2.1 | https://github.com/processing/p5.js, file from https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.js | `studio/vendor/p5-LICENSE.txt` |
+| p5.js | 1.11.2 (`notebooks/p5.min.js`, minified `lib/p5.min.js`) | LGPL-2.1 | https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js | `notebooks/p5-LICENSE.txt` |
+| Observable notebook template | – | ISC-style (Observable, Inc., 2021) | https://observablehq.com (notebook export) | `LICENSE.txt` |
+
+- **p5.js 1.9.0:** the licence text is byte-identical to `license.txt` in the npm package `p5@1.9.0` (SHA-256 `eb2f25f8…6cb6`, compared on 2026-12-10). `studio/` is a generated copy of `world_of_forms_generator` (see `studio/vendor/VERSIONS.md`).
+- **p5.js 1.11.2 – zu prüfen:** `notebooks/p5.min.js` is byte-identical to `lib/p5.min.js` of `p5@1.11.2` (SHA-256 `2ee031e7…06a1`), npm names the licence `LGPL-2.1`, and `license.txt` of `p5@1.11.2` is byte-identical to `notebooks/p5-LICENSE.txt` (all compared on 2026-12-10). Open: the file is not loaded by any page; `tools/test-start-page.cjs` only checks that it exists. Whether it is still needed is to be decided.
+- `LICENSE.txt` came with the Observable notebook template (commit `a73f103`). It covers the template, not this project; the project licence is `LICENSE`.
+
+## Loaded at runtime, not in this repository
+
+| Name | Version | Licence | Source / URL | Note |
+|---|---|---|---|---|
+| @observablehq/runtime | `@4` (unpinned; resolved to 4.28.0 on 2026-12-10) | ISC | https://cdn.jsdelivr.net/npm/@observablehq/runtime@4/dist/runtime.js, https://github.com/observablehq/runtime | **zu prüfen:** the version is not pinned, so the delivered version can change. Loaded by `harmony.html`, `harmony_d.html`, `world.html`, `world_d.html`, `about.html`, `about_d.html` |
+| p5.js translations | resolved by p5 1.9.0 | part of p5.js (LGPL-2.1) | https://cdn.jsdelivr.net/npm/p5/translations/ | requested by p5 itself (studio); **zu prüfen** whether the unpinned path is reached in practice |
+
+## npm (`package-lock.json`)
+
+These packages come from the Observable notebook export (`peerDependencies`). The website loads the runtime from the CDN (above), not from `node_modules`; **zu prüfen** whether they are used at all. Licences as recorded in the lockfile.
+
+| Name | Version | Licence | Source / URL |
+|---|---|---|---|
+| @observablehq/inspector | 5.0.1 | ISC | https://www.npmjs.com/package/@observablehq/inspector/v/5.0.1 |
+| @observablehq/runtime | 5.9.9 | ISC | https://www.npmjs.com/package/@observablehq/runtime/v/5.9.9 |
+| @observablehq/stdlib | 5.8.8 | ISC | https://www.npmjs.com/package/@observablehq/stdlib/v/5.8.8 |
+| commander | 7.2.0 | MIT | https://www.npmjs.com/package/commander/v/7.2.0 |
+| d3-array | 3.2.4 | ISC | https://www.npmjs.com/package/d3-array/v/3.2.4 |
+| d3-dsv | 3.0.1 | ISC | https://www.npmjs.com/package/d3-dsv/v/3.0.1 |
+| d3-require | 1.3.0 | ISC | https://www.npmjs.com/package/d3-require/v/1.3.0 |
+| iconv-lite | 0.6.3 | MIT | https://www.npmjs.com/package/iconv-lite/v/0.6.3 |
+| internmap | 2.0.3 | ISC | https://www.npmjs.com/package/internmap/v/2.0.3 |
+| isoformat | 0.2.1 | ISC | https://www.npmjs.com/package/isoformat/v/0.2.1 |
+| rw | 1.3.3 | BSD-3-Clause | https://www.npmjs.com/package/rw/v/1.3.3 |
+| safer-buffer | 2.1.2 | MIT | https://www.npmjs.com/package/safer-buffer/v/2.1.2 |
+
+## Not covered by the MIT licence
+
+- Typeface Suisse Int'l: commercially licensed, not part of this repository (see `README.md`, section Typeface).
