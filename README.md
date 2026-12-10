@@ -71,5 +71,8 @@ For the development roadmap and long-term vision, see [ROADMAP.md](./ROADMAP.md)
 ## Typeface
 The site is set in Suisse Int'l (family name `SuisseIntl`), a commercially licensed typeface that is **not part of this repository**: its licence does not allow redistribution in public repositories. The web fonts are served from `https://bachmann-paulsen.de/fonts/` (CORS and referer restricted to `die-welt-der-formen.de`). Locally and in forks that request is blocked and the page shows the fallback (`--font-ui`: `"SuisseIntl", system-ui, "Helvetica Neue", Arial, sans-serif`); the browser console then shows an expected CORS message for the font files. The licence proof is held by the licensee, not by this repository. Please do not add Suisse font files to a fork; `.gitignore` and `node tools/test-no-suisse-fonts.cjs` guard against it.
 
+## p5.js
+The studio uses p5.js 1.9.0, licensed under the GNU Lesser General Public License 2.1 (LGPL-2.1), not under this repository's MIT License. The library is shipped unmodified as a separate file, `studio/vendor/p5-1.9.0.js`, with its licence text in `studio/vendor/p5-LICENSE.txt` and version and checksum in `studio/vendor/VERSIONS.md`. It is loaded with its own `<script src>` tag in `studio/index.html`, so it can be replaced by another build of p5.js. `notebooks/p5.min.js` (p5.js 1.11.2, licence text in `notebooks/p5-LICENSE.txt`) is not loaded by any page. All third-party code is listed in `THIRD_PARTY_LICENSES.md`.
+
 ## License
-This project is licensed under the MIT License. The typeface Suisse Int'l is excluded from it (see Typeface).
+This project is licensed under the MIT License. The typeface Suisse Int'l is excluded from it (see Typeface), and so is p5.js (see p5.js).
