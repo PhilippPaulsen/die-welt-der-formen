@@ -10,16 +10,19 @@ Stand: 2026-12-10 (Task 223). Entries marked **zu prüfen** are not yet fully ba
 | p5.js | 1.9.0 (`studio/vendor/p5-1.9.0.js`, non-minified `lib/p5.js`) | LGPL-2.1 | https://github.com/processing/p5.js, file from https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.js | `studio/vendor/p5-LICENSE.txt` |
 | p5.js | 1.11.2 (`notebooks/p5.min.js`, minified `lib/p5.min.js`) | LGPL-2.1 | https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js | `notebooks/p5-LICENSE.txt` |
 | Observable notebook template | – | ISC-style (Observable, Inc., 2021) | https://observablehq.com (notebook export) | `LICENSE.txt` |
+| @observablehq/runtime | 4.28.0 (`vendor/observablehq-runtime-4.28.0.js`, `dist/runtime.js`) | ISC | https://github.com/observablehq/runtime, npm tarball `@observablehq/runtime@4.28.0` | `vendor/observablehq-runtime-LICENSE.txt` |
+| marked | 0.3.12 (`vendor/marked-0.3.12.min.js`, `marked.min.js`) | MIT | https://github.com/chjj/marked, npm tarball `marked@0.3.12` | `vendor/marked-LICENSE.txt` |
+| htl | 0.3.1 (`vendor/htl-0.3.1.min.js`, `dist/htl.min.js`) | ISC | https://github.com/observablehq/htl, npm tarball `htl@0.3.1` | `vendor/htl-LICENSE.txt` |
 
 - **p5.js 1.9.0:** the licence text is byte-identical to `license.txt` in the npm package `p5@1.9.0` (SHA-256 `eb2f25f8…6cb6`, compared on 2026-12-10). `studio/` is a generated copy of `world_of_forms_generator` (see `studio/vendor/VERSIONS.md`).
 - **p5.js 1.11.2 – zu prüfen:** `notebooks/p5.min.js` is byte-identical to `lib/p5.min.js` of `p5@1.11.2` (SHA-256 `2ee031e7…06a1`), npm names the licence `LGPL-2.1`, and `license.txt` of `p5@1.11.2` is byte-identical to `notebooks/p5-LICENSE.txt` (all compared on 2026-12-10). Open: the file is not loaded by any page; `tools/test-start-page.cjs` only checks that it exists. Whether it is still needed is to be decided.
+- **Observable runtime, marked, htl (task 242):** the three files in `vendor/` are byte-identical to the npm packages `@observablehq/runtime@4.28.0`, `marked@0.3.12` and `htl@0.3.1` and to what jsDelivr delivered on 2026-12-10; SHA-256 and tarball hashes are in `vendor/VERSIONS.md`; the licence texts are the unchanged `LICENSE` files of the packages. The notebook pages load them from here, not from a CDN. marked 0.3.12 is old; it is pinned on purpose (the rendering must not change) and only renders the texts in `notebooks/*.js`, never user input. Open security notes of marked versions before 0.3.19 are listed in `reports/242.md`.
 - `LICENSE.txt` came with the Observable notebook template (commit `a73f103`). It covers the template, not this project; the project licence is `LICENSE`.
 
 ## Loaded at runtime, not in this repository
 
 | Name | Version | Licence | Source / URL | Note |
 |---|---|---|---|---|
-| @observablehq/runtime | `@4` (unpinned; resolved to 4.28.0 on 2026-12-10) | ISC | https://cdn.jsdelivr.net/npm/@observablehq/runtime@4/dist/runtime.js, https://github.com/observablehq/runtime | **zu prüfen:** the version is not pinned, so the delivered version can change. Loaded by `harmony.html`, `harmony_d.html`, `world.html`, `world_d.html`, `about.html`, `about_d.html` |
 | p5.js translations | resolved by p5 1.9.0 | part of p5.js (LGPL-2.1) | https://cdn.jsdelivr.net/npm/p5/translations/ | requested by p5 itself (studio); **zu prüfen** whether the unpinned path is reached in practice |
 
 ## npm (`package-lock.json`)
