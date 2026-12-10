@@ -8,6 +8,20 @@
   <link rel="preload" href="https://bachmann-paulsen.de/fonts/suisseintl-book.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="studio-site/menu.css">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // task 243: the legal sections below the notebook stay invisible (visibility, so no layout jump is seen) until the notebook has rendered; no JavaScript = visible at once.
+    // wofLegalReveal() shows them and scrolls to #impressum / #datenschutz / #lizenzen when the address has one; a timer shows them anyway if the notebook never finishes.
+    (function () {
+      var h = document.documentElement; h.classList.add('legal-wait');
+      window.wofLegalReveal = function () {
+        if (!h.classList.contains('legal-wait')) return;
+        h.classList.remove('legal-wait');
+        var id = location.hash ? decodeURIComponent(location.hash.slice(1)) : '', t = id && document.getElementById(id);
+        if (t) t.scrollIntoView();
+      };
+      setTimeout(window.wofLegalReveal, 8000);
+    })();
+  </script>
 </head>
 
 <body class="editorial-page">
@@ -51,6 +65,53 @@
   <!-- Observable Notebook Container -->
   <main id="notebook"></main>
 
+  <!-- Legal sections (task 243): static HTML below the notebook; the anchors #impressum, #datenschutz, #lizenzen are stable (footer links on every page point here) -->
+  <div class="legal content" id="legal" lang="en">
+    <section id="impressum">
+      <h2>Legal notice (Impressum)</h2>
+      <h3>Information pursuant to § 5 DDG (German Digital Services Act)</h3>
+      <p>Philipp Paulsen<br>Westenstraße 63<br>24392 Süderbrarup<br>Germany</p>
+      <p>Email: <a href="mailto:paulsen@phlip.site">paulsen@phlip.site</a></p>
+      <p>VAT ID pursuant to § 27a UStG: DE285699136</p>
+      <p>Responsible for editorial content (§ 18 para. 2 MStV): Philipp Paulsen, address as above.</p>
+    </section>
+
+    <section id="datenschutz">
+      <h2>Privacy policy</h2>
+      <h3>Controller</h3>
+      <p>Philipp Paulsen, Westenstraße 63, 24392 Süderbrarup, Germany, <a href="mailto:paulsen@phlip.site">paulsen@phlip.site</a></p>
+      <h3>General</h3>
+      <p>This website sets no cookies and uses no analytics or tracking services. Only the data technically required to deliver the pages is processed.</p>
+      <h3>Hosting (GitHub Pages)</h3>
+      <p>The website is delivered through GitHub Pages (GitHub, Inc., USA). When you visit, the provider logs technically necessary data for security purposes, in particular your IP address, date and time, the requested address and the browser type. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure operation). Where data is transferred to the USA, GitHub relies on standard contractual clauses. Details are in GitHub's privacy statement (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">docs.github.com/site-policy/privacy-policies/github-general-privacy-statement</a>).</p>
+      <h3>Fonts (STRATO)</h3>
+      <p>The typefaces are loaded from the domain bachmann-paulsen.de, hosted by STRATO GmbH, Otto-Ostrowski-Straße 7, 10249 Berlin, Germany. When they are requested, the host processes your IP address and access data in server logs (Art. 6(1)(f) GDPR). According to STRATO, access logs of visitors are stored for at most 7 days. A data processing agreement under Art. 28 GDPR is in place with STRATO.</p>
+      <h3>Local storage in your browser</h3>
+      <p>The studio stores settings and the current pattern in your browser to restore your work after a reload (sessionStorage) and to pass colour selections briefly between windows (localStorage). The data stays in your browser, is not transmitted and contains no personal data. It is required for the function you asked for (§ 25(2) no. 2 TDDDG). Session data expires when you close the tab.</p>
+      <h3>Contact</h3>
+      <p>If you email me, I process your address and message to reply (Art. 6(1)(b) or (f) GDPR). I delete them once the request is dealt with and no retention duty applies.</p>
+      <h3>External links</h3>
+      <p>The site links to third parties (for example <a href="https://www.phlip.site">phlip.site</a>). Their operators are responsible for their content and data processing.</p>
+      <h3>Your rights</h3>
+      <p>Access, rectification, erasure, restriction, objection, data portability (Art. 15 to 21 GDPR). You may complain to the competent supervisory authority; in Schleswig-Holstein this is the Unabhängiges Landeszentrum für Datenschutz (ULD).</p>
+      <p>As of: December 2026</p>
+    </section>
+
+    <section id="lizenzen">
+      <h2>Licences and use</h2>
+      <ul>
+        <li>Code of the website, the 2D generator and SpaceHarmony: MIT licence (repositories on GitHub, <a href="https://github.com/PhilippPaulsen">github.com/PhilippPaulsen</a>). Third-party libraries (among others p5.js under LGPL-2.1, three.js under MIT, Observable Runtime under ISC) are under their own licences; the list is in THIRD_PARTY_LICENSES.md in each repository (<a href="https://github.com/PhilippPaulsen/die-welt-der-formen/blob/main/THIRD_PARTY_LICENSES.md">github.com/PhilippPaulsen/die-welt-der-formen/blob/main/THIRD_PARTY_LICENSES.md</a>).</li>
+        <!-- More repositories: add only when they are confirmed public. Ready-made line (remove the comment marks):
+        <li><a href="https://github.com/PhilippPaulsen/world_of_forms_generator">github.com/PhilippPaulsen/world_of_forms_generator</a>, <a href="https://github.com/PhilippPaulsen/SpaceHarmony">github.com/PhilippPaulsen/SpaceHarmony</a></li>
+        -->
+        <li>Own texts and figures: created by Philipp Paulsen, CC BY 4.0 (<a href="https://creativecommons.org/licenses/by/4.0/deed.en">creativecommons.org/licenses/by/4.0/deed.en</a>). The edition texts and translations are excluded; for them no right of use beyond quotation applies for now.</li>
+        <li>Ostwald's original texts are in the public domain.</li>
+        <li>Generated shapes and exports (SVG, PNG, JSON) may be used freely, including commercially. Credit is welcome but not required. This applies to the generated shapes, not to the texts, design or typeface of the website. Provided without warranty.</li>
+        <li>Typeface: Suisse Int'l (Swiss Typefaces) is licensed for this website and is not covered by the MIT licence.</li>
+      </ul>
+    </section>
+  </div>
+
   <!-- Observable Notebook Integration -->
   <script type="module">
     import { Runtime, Inspector, Library } from "./vendor/observablehq-runtime-4.28.0.js";
@@ -66,7 +127,19 @@
       if (!Object.prototype.hasOwnProperty.call(LOCAL, name)) throw new Error("Not available locally: " + name);
       return new URL(LOCAL[name], document.baseURI).href;
     }));
-    runtime.module(define, Inspector.into(document.querySelector("#notebook")));
+    // task 243: reveal the legal sections when every cell of the notebook has a value (or an error); the notebook export itself is untouched
+    const into = Inspector.into(document.querySelector("#notebook"));
+    let open = 0;
+    const settled = () => { if (--open === 0 && window.wofLegalReveal) window.wofLegalReveal(); };
+    runtime.module(define, name => {
+      const o = into(name); let done = false; open++;
+      const fin = () => { if (!done) { done = true; settled(); } };
+      return {
+        pending: () => o.pending(),
+        fulfilled: (v, n) => { o.fulfilled(v, n); fin(); },
+        rejected: (e, n) => { o.rejected(e, n); fin(); }
+      };
+    });
   </script>
 </body>
 
