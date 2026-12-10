@@ -4,6 +4,7 @@
 #   tools/sync-studio.sh [<generator-commit-ish>] [--dry-run] [--gen <path-to-generator-repo>]
 #
 # - Task 162 (script v4): also presets/manifest.json and presets/<slug>.session.json (the A2 presets). NOT presets/quellen/ (the exports are sources, not runtime files).
+# - Task 230 (script v5): also export-meta.js (generator task 240, the origin note in PNG and SVG exports; index.html loads it).
 # - Reads from a COMMIT (git ls-tree / git archive), never from the working tree: untracked or ignored
 #   files (docs/quellen, reports/*-bilder, fonts) can not end up in studio/.
 # - ALLOWLIST, not a blocklist. Not copied: .git, tasks/, reports/, docs/, tools/ (except
@@ -14,7 +15,7 @@
 # - Writes studio/SYNC.md (source SHA, date, file count, size); left untouched if nothing else changed.
 set -euo pipefail
 
-SCRIPT_VERSION=4
+SCRIPT_VERSION=5
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 GEN="$(cd "$REPO/.." && pwd)/world_of_forms_generator"
 REF=main
@@ -33,7 +34,7 @@ done
 SHA="$(git -C "$GEN" rev-parse --verify "${REF}^{commit}")" || { echo "no such commit: $REF in $GEN" >&2; exit 1; }
 REMOTE_NOTE="$(git -C "$GEN" remote get-url origin 2>/dev/null || echo 'https://github.com/PhilippPaulsen/world_of_forms_generator')"
 
-INCLUDE='^(index\.html|style\.css|nav\.js|sketch\.js|ui[^/]*\.js|gallery\.html|gallery[^/]*\.js)$
+INCLUDE='^(index\.html|style\.css|nav\.js|sketch\.js|export-meta\.js|ui[^/]*\.js|gallery\.html|gallery[^/]*\.js)$
 ^vendor/(p5-1\.9\.0\.js|p5-LICENSE\.txt|VERSIONS\.md)$
 ^core/[^/]+\.m?js$
 ^color-harmony/(ColorSpace|HarmonyGrammar|CompoundHarmony|ColorHarmonyEngine)\.js$
@@ -89,7 +90,7 @@ echo "site hook: studio-site/site-nav.js (1 line in index.html)"
 
 # Check (task 135): files the page cannot work without must be in the copy. ui-mode.js (task 133, the interface mode) is loaded by index.html: the reference check above
 # finds it only through the script tag, this names it, so a change of the allowlist that drops it fails here with a clear message.
-for need in index.html style.css nav.js sketch.js ui-mode.js ui-i18n.js core/state.js core/session.js; do
+for need in index.html style.css nav.js sketch.js ui-mode.js ui-i18n.js export-meta.js core/state.js core/session.js; do
   [ -e "$TMP/out/$need" ] || { echo "REQUIRED file missing in copy: $need (extend the allowlist)"; exit 1; }
 done
 
