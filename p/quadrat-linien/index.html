@@ -31,6 +31,10 @@
     button, a.link { font: inherit; padding: .6rem 1rem; border: 1px solid #000; background: #fff; color: #000; border-radius: 0; cursor: pointer; text-decoration: none; }
     button:hover, a.link:hover { background: #000; color: #fff; }
     button:focus-visible, a.link:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+    footer { max-width: 34rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: .875rem; }
+    footer nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+    footer a { color: #757575; }
+    footer a:hover, footer a:focus-visible { color: #000; }
   </style>
 </head>
 <body>
@@ -45,6 +49,18 @@
     <p><a class="link" id="p-fallback" href="../../studio/" hidden></a></p>
     <noscript><p>Dieses Preset braucht JavaScript. / This preset needs JavaScript.</p><p><a class="link" href="../../studio/">Studio</a></p></noscript>
   </main>
+  <footer>
+    <nav id="legal" aria-label="Rechtliches"><a href="../../about_d.html#impressum">Impressum</a><a href="../../about_d.html#datenschutz">Datenschutz</a><a href="../../about_d.html#lizenzen">Lizenzen</a></nav>
+  </footer>
+  <script>
+    // task 243: the legal links point to the sections of About in the language of the address (?lang=en); German is the default, as in the rest of this stub
+    (function () {
+      var m = /(?:^|[?&])lang=([A-Za-z]+)/.exec(location.search); if (!m || m[1].toLowerCase() !== 'en') return;
+      var nav = document.getElementById('legal'), names = ['Legal notice', 'Privacy', 'Licences'], ids = ['impressum', 'datenschutz', 'lizenzen'];
+      nav.setAttribute('aria-label', 'Legal');
+      [].forEach.call(nav.querySelectorAll('a'), function (a, i) { a.textContent = names[i]; a.href = '../../about.html#' + ids[i]; });
+    })();
+  </script>
   <script src="../preset-loader.js" defer></script>
 </body>
 </html>

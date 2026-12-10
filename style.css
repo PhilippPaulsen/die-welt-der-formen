@@ -415,3 +415,23 @@ img {
 .legal li { margin: 0 0 .5em; }
 .legal a { overflow-wrap: anywhere; }
 html.legal-wait .legal { visibility: hidden; }
+
+/* Footer with the three legal links (task 243) on every main page; they point to the sections of About (about.html#impressum ...). Quiet grey, same column as the content.
+   On the notebook pages the footer is only invisible (visibility) until the notebook has rendered (html.legal-wait, see the head script), so it does not flash under the header. */
+.site-footer {
+  box-sizing: content-box;
+  max-width: 600px;
+  margin: 0 auto 18px;
+  padding: 20px 20px 40px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-footer a,
+.site-footer a:visited { color: var(--menu-muted, #757575); }
+.site-footer a:hover,
+.site-footer a:focus-visible { color: #000; }
+html.legal-wait .site-footer { visibility: hidden; }
+@media (max-width: 900px) {
+  .site-footer { max-width: 90%; margin: 0 10px 10px; padding: 10px 10px 30px; }
+}

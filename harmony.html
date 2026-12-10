@@ -8,6 +8,20 @@
   <link rel="preload" href="https://bachmann-paulsen.de/fonts/suisseintl-book.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="studio-site/menu.css">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // task 243: the footer and the legal sections below the notebook stay invisible (visibility, so no layout jump is seen) until the notebook has rendered; no JavaScript = visible at once.
+    // wofLegalReveal() shows them and scrolls to #impressum / #datenschutz / #lizenzen when the address has one; a timer shows them anyway if the notebook never finishes.
+    (function () {
+      var h = document.documentElement; h.classList.add('legal-wait');
+      window.wofLegalReveal = function () {
+        if (!h.classList.contains('legal-wait')) return;
+        h.classList.remove('legal-wait');
+        var id = location.hash ? decodeURIComponent(location.hash.slice(1)) : '', t = id && document.getElementById(id);
+        if (t && t.closest('.legal')) t.scrollIntoView();   // only the legal anchors; the notebook's own anchors are left to the browser
+      };
+      setTimeout(window.wofLegalReveal, 8000);
+    })();
+  </script>
 </head>
 
 <body>
@@ -51,6 +65,14 @@
   <!-- Observable Notebook Container -->
   <main id="notebook"></main>
 
+  <footer class="site-footer">
+    <nav aria-label="Legal">
+      <a href="about.html#impressum">Legal notice</a>
+      <a href="about.html#datenschutz">Privacy</a>
+      <a href="about.html#lizenzen">Licences</a>
+    </nav>
+  </footer>
+
   <!-- Observable Notebook Integration -->
   <script type="module">
     import { Runtime, Inspector, Library } from "./vendor/observablehq-runtime-4.28.0.js";
@@ -66,7 +88,19 @@
       if (!Object.prototype.hasOwnProperty.call(LOCAL, name)) throw new Error("Not available locally: " + name);
       return new URL(LOCAL[name], document.baseURI).href;
     }));
-    runtime.module(define, Inspector.into(document.querySelector("#notebook")));
+    // task 243: reveal the footer (and, on About, the legal sections) when every cell of the notebook has a value (or an error); the notebook export itself is untouched
+    const into = Inspector.into(document.querySelector("#notebook"));
+    let open = 0;
+    const settled = () => { if (--open === 0 && window.wofLegalReveal) window.wofLegalReveal(); };
+    runtime.module(define, name => {
+      const o = into(name); let done = false; open++;
+      const fin = () => { if (!done) { done = true; settled(); } };
+      return {
+        pending: () => o.pending(),
+        fulfilled: (v, n) => { o.fulfilled(v, n); fin(); },
+        rejected: (e, n) => { o.rejected(e, n); fin(); }
+      };
+    });
   </script>
 </body>
 

@@ -17,6 +17,10 @@
     a.link { padding: .6rem 1rem; border: 1px solid #000; text-decoration: none; }
     a.link:hover { background: #000; color: #fff; }
     a:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+    footer { max-width: 34rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: .875rem; }
+    footer nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+    footer a { color: #757575; }
+    footer a:hover, footer a:focus-visible { color: #000; }
   </style>
 </head>
 <body>
@@ -25,6 +29,9 @@
     <p id="m"></p>
     <div class="links"><a class="link" id="studio" href="/studio/">Studio</a><a class="link" id="start" href="/index_d.html">Start</a></div>
   </main>
+  <footer>
+    <nav id="legal" aria-label="Rechtliches"><a href="/about_d.html#impressum">Impressum</a><a href="/about_d.html#datenschutz">Datenschutz</a><a href="/about_d.html#lizenzen">Lizenzen</a></nav>
+  </footer>
   <script>
     (function () {
       var m = /(?:^|[?&])lang=([A-Za-z]+)/.exec(location.search), en = m && m[1].toLowerCase() === 'en';
@@ -37,6 +44,10 @@
       document.getElementById('m').textContent = T.m;
       var s = document.getElementById('studio'); s.textContent = T.studio; s.href = '/studio/' + (en ? '?lang=en' : '');
       var st = document.getElementById('start'); st.textContent = T.start; st.href = T.startHref;
+      // task 243: the legal links point to the sections of About in the language of the page
+      var page = en ? '/about.html' : '/about_d.html', names = en ? ['Legal notice', 'Privacy', 'Licences'] : ['Impressum', 'Datenschutz', 'Lizenzen'], ids = ['impressum', 'datenschutz', 'lizenzen'];
+      var nav = document.getElementById('legal'); nav.setAttribute('aria-label', en ? 'Legal' : 'Rechtliches');
+      [].forEach.call(nav.querySelectorAll('a'), function (a, i) { a.textContent = names[i]; a.href = page + '#' + ids[i]; });
     })();
   </script>
 </body>
