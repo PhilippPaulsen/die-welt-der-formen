@@ -8,7 +8,6 @@
   <link rel="preload" href="https://bachmann-paulsen.de/fonts/suisseintl-book.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="studio-site/menu.css">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="https://cdn.jsdelivr.net/npm/@observablehq/runtime@4/dist/runtime.js"></script>
 </head>
 
 <body class="editorial-page">
@@ -54,10 +53,19 @@
 
   <!-- Observable Notebook Integration -->
   <script type="module">
-    import { Runtime, Inspector } from "https://cdn.jsdelivr.net/npm/@observablehq/runtime@4/dist/runtime.js";
+    import { Runtime, Inspector, Library } from "./vendor/observablehq-runtime-4.28.0.js";
     import define from "./notebooks/about.js"; // Replace with your desired notebook file
 
-    const runtime = new Runtime();
+    // task 242: the standard library (md = marked, htl) comes from vendor/, not from a CDN. The keys are the exact names the runtime asks for
+    // (see vendor/VERSIONS.md); an unknown name throws, there is no fallback to the network.
+    const LOCAL = {
+      "marked@0.3.12/marked.min.js": "./vendor/marked-0.3.12.min.js",
+      "htl@0.3.1/dist/htl.min.js": "./vendor/htl-0.3.1.min.js"
+    };
+    const runtime = new Runtime(new Library(name => {
+      if (!Object.prototype.hasOwnProperty.call(LOCAL, name)) throw new Error("Not available locally: " + name);
+      return new URL(LOCAL[name], document.baseURI).href;
+    }));
     runtime.module(define, Inspector.into(document.querySelector("#notebook")));
   </script>
 </body>
