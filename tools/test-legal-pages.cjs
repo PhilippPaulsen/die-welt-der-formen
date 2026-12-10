@@ -30,6 +30,7 @@ function blocks(body) {
 const ALLOWED_HREF = [
     /^mailto:paulsen@phlip\.site$/,
     /^https:\/\/github\.com\/PhilippPaulsen$/,
+    /^https:\/\/github\.com\/PhilippPaulsen\/(world_of_forms_generator|SpaceHarmony)(\/blob\/main\/THIRD_PARTY_LICENSES\.md)?$/,
     /^https:\/\/github\.com\/PhilippPaulsen\/die-welt-der-formen\/blob\/main\/THIRD_PARTY_LICENSES\.md$/,
     /^https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/deed\.(de|en)$/,
     /^https:\/\/docs\.github\.com\/site-policy\/privacy-policies\/github-general-privacy-statement$/,
@@ -53,7 +54,7 @@ for (const lang of ['en', 'de']) {
     const bad = hrefs.filter(h => !ALLOWED_HREF.some(r => r.test(h)));
     check(`${f}: every link is on the list (mailto, GitHub profile, THIRD_PARTY_LICENSES.md of the website, CC BY deed, GitHub privacy statement, phlip.site)`, bad.length === 0, bad.join(', '));
     check(`${f}: the e-mail address is a mailto: link (Impressum and Datenschutz)`, (visible.match(/href="mailto:paulsen@phlip\.site"/g) || []).length === 2);
-    check(`${f}: the other repositories are not linked (only the prepared, commented line)`, !/world_of_forms_generator|SpaceHarmony\b[^<]*<\/a>/.test(visible.replace(/SpaceHarmony:/g, '')) && /<!--[\s\S]*world_of_forms_generator[\s\S]*SpaceHarmony[\s\S]*-->/.test(body));
+    check(`${f}: the generator and SpaceHarmony repositories are linked, each with its THIRD_PARTY_LICENSES.md (confirmed public)`, ['world_of_forms_generator', 'SpaceHarmony'].every(r => visible.includes(`href="https://github.com/PhilippPaulsen/${r}"`) && visible.includes(`href="https://github.com/PhilippPaulsen/${r}/blob/main/THIRD_PARTY_LICENSES.md"`)) && !/<!--[\s\S]*More repositories/.test(body));
     check(`${f}: no <script>, <img>, <iframe> or src= inside the legal block`, !/<script|<img|<iframe|\ssrc=/i.test(visible));
 }
 
