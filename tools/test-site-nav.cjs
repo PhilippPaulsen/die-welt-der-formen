@@ -34,10 +34,11 @@ check('the CSS has no shadow and no gradient (minimal style)', !/box-shadow|grad
 
 console.log('\n== tools/sync-studio.sh ==');
 const sh = read('tools/sync-studio.sh');
-check('the script is version 4 (task 162; the hook lines are from version 3) and writes the hook into the COPY (before rsync), checks it exactly once, and names it in SYNC.md', /SCRIPT_VERSION=4/.test(sh) && /data-site-hook/.test(sh) && /grep -c 'data-site-hook'/.test(sh) && /Site hook:/.test(sh));
+check('the script is version 5 (task 230; task 162 was version 4, the hook lines are from version 3) and writes the hook into the COPY (before rsync), checks it exactly once, and names it in SYNC.md', /SCRIPT_VERSION=5/.test(sh) && /data-site-hook/.test(sh) && /grep -c 'data-site-hook'/.test(sh) && /Site hook:/.test(sh));
 check('the hook is inserted after the reference check (the check must not see ../studio-site)', sh.indexOf('Site hook (task 140)') > sh.indexOf('reference check failed'));
 check('the script requires studio-site/site-nav.js and .css in the website repo', /studio-site\/site-nav\.css/.test(sh) && /studio-site\/site-nav\.js/.test(sh));
 check('ui-mode.js is still a required file of the copy (task 135)', /ui-mode\.js/.test(sh));
+check('export-meta.js is in the allowlist and a required file of the copy (task 230; index.html loads it since generator task 240)', /sketch\\\.js\|export-meta\\\.js\|/.test(sh) && /for need in [^\n]*export-meta\.js/.test(sh));
 check('studio-site/ is not inside studio/ (rsync --delete can never remove it)', fs.existsSync(path.join(ROOT, 'studio-site/site-nav.js')) && !fs.existsSync(path.join(ROOT, 'studio/studio-site')));
 
 console.log('\n== studio/ (generated) ==');
