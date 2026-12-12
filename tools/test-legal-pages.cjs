@@ -116,7 +116,11 @@ for (const lang of ['en', 'de']) {
         return f === '404.html' ? n !== 0 : n !== 1;
     });
     check('the audience counter (local studio-site/count.js, own endpoint) is on every main page and every /p/ stub exactly once, and not on 404.html', wrong.length === 0, wrong.join(', '));
-    check('no other counter, pixel or beacon in the pages (goatcounter appears only in that one tag)', pages.every(f => (stripComments(read(f)).match(/goatcounter/gi) || []).length === (f === '404.html' ? 0 : 2)));
+    check('no other counter in the pages: of all <script> tags only that one names goatcounter, and no tag, style or inline script outside the privacy text does (the privacy text of About may name it)', pages.every(f => {
+        const h = stripComments(read(f)), tags = h.match(/<script\b[^>]*>/g) || [], withGc = tags.filter(t => /goatcounter/i.test(t));
+        const outside = h.replace(/<div class="legal content"[\s\S]*?\n  <\/div>/, '').replace(/<script data-goatcounter="[^"]*" async src="[^"]*"><\/script>/g, '');
+        return withGc.length === (f === '404.html' ? 0 : 1) && !/goatcounter/i.test(outside);
+    }));
     check('no analytics, tracking or cookie code in the scripts of the pages (the visible privacy text may say the word)', !pages.some(f => /gtag|googletagmanager|analytics|matomo|plausible|document\.cookie/i.test(scriptsOf(read(f)))));
 }
 
