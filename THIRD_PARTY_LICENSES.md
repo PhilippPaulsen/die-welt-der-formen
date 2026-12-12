@@ -13,13 +13,33 @@ Stand: 2026-12-10 (Task 223). Entries marked **zu prüfen** are not yet fully ba
 | @observablehq/runtime | 4.28.0 (`vendor/observablehq-runtime-4.28.0.js`, `dist/runtime.js`) | ISC | https://github.com/observablehq/runtime, npm tarball `@observablehq/runtime@4.28.0` | `vendor/observablehq-runtime-LICENSE.txt` |
 | marked | 0.3.12 (`vendor/marked-0.3.12.min.js`, `marked.min.js`) | MIT | https://github.com/chjj/marked, npm tarball `marked@0.3.12` | `vendor/marked-LICENSE.txt` |
 | htl | 0.3.1 (`vendor/htl-0.3.1.min.js`, `dist/htl.min.js`) | ISC | https://github.com/observablehq/htl, npm tarball `htl@0.3.1` | `vendor/htl-LICENSE.txt` |
-| GoatCounter count.js | `studio-site/count.js` (task 273, 2026-12-12; 9213 bytes, SHA-256 `792b7abd…e3f0`; byte-identical to https://gc.zgo.at/count.js on that day; the file has no version number) | ISC (header of the file: "released under the ISC license"); the GoatCounter application as a whole is under a modified EUPL 1.2 and is **not** part of this repository | https://github.com/arp242/goatcounter, https://gc.zgo.at/count.js | the file's own header (two comment lines, kept unchanged); **zu prüfen:** the file carries no copyright line and the repository holds no separate ISC text for it |
+| GoatCounter count.js | `studio-site/count.js` (task 273, 2026-12-12; 9213 bytes, SHA-256 `792b7abd…e3f0`; byte-identical to https://gc.zgo.at/count.js on that day; the file has no version number) | ISC (header of the file: "released under the ISC license"); the GoatCounter application as a whole is under a modified EUPL 1.2 and is **not** part of this repository | https://github.com/arp242/goatcounter, https://gc.zgo.at/count.js | the file's own header (two comment lines, kept unchanged); copyright line and ISC text: see "GoatCounter count.js: copyright and ISC text" below |
 
 - **p5.js 1.9.0:** the licence text is byte-identical to `license.txt` in the npm package `p5@1.9.0` (SHA-256 `eb2f25f8…6cb6`, compared on 2026-12-10). `studio/` is a generated copy of `world_of_forms_generator` (see `studio/vendor/VERSIONS.md`).
 - **p5.js 1.11.2 – zu prüfen:** `notebooks/p5.min.js` is byte-identical to `lib/p5.min.js` of `p5@1.11.2` (SHA-256 `2ee031e7…06a1`), npm names the licence `LGPL-2.1`, and `license.txt` of `p5@1.11.2` is byte-identical to `notebooks/p5-LICENSE.txt` (all compared on 2026-12-10). Open: the file is not loaded by any page; `tools/test-start-page.cjs` only checks that it exists. Whether it is still needed is to be decided.
 - **Observable runtime, marked, htl (task 242):** the three files in `vendor/` are byte-identical to the npm packages `@observablehq/runtime@4.28.0`, `marked@0.3.12` and `htl@0.3.1` and to what jsDelivr delivered on 2026-12-10; SHA-256 and tarball hashes are in `vendor/VERSIONS.md`; the licence texts are the unchanged `LICENSE` files of the packages. The notebook pages load them from here, not from a CDN. marked 0.3.12 is old; it is pinned on purpose (the rendering must not change) and only renders the texts in `notebooks/*.js`, never user input. Open security notes of marked versions before 0.3.19 are listed in `reports/242.md`.
 - **GoatCounter count.js (task 273):** loaded by the pages and, via `studio-site/site-nav.js`, by the Studio as a local file; it sends page views to `https://die-welt-der-formen.goatcounter.com/count` (endpoint in the `data-goatcounter` attribute). It is not changed. **Exchange only deliberately, in a commit of its own:** fetch the new file from https://gc.zgo.at/count.js, read the difference to the old one (cookies, storage, new request targets?), replace `studio-site/count.js`, update the SHA-256 in `tools/test-count-js.cjs` and in the row above, check the privacy text (About), run the tests.
 - `LICENSE.txt` came with the Observable notebook template (commit `a73f103`). It covers the template, not this project; the project licence is `LICENSE`.
+
+## GoatCounter count.js: copyright and ISC text
+
+`studio-site/count.js` carries only two header lines (project URL, "released under the ISC license"). The copyright line and the ISC text are in the `LICENSE` of the source repository, section "public/count.js; ISC license": the `LICENSE` begins with the copyright line, and the ISC text refers to "the above copyright notice". Both are copied here word for word.
+
+Source: https://github.com/arp242/goatcounter, file `LICENSE`, as of commit `c031008a8d28c85b36708824f23b28957e7ed262` (HEAD of `main`, 2026-09-27), read on 2026-12-12. The same commit's `public/count.js` is byte-identical to `studio-site/count.js` (SHA-256 `792b7abd…e3f0`).
+
+> Copyright © Martin Tournoij <martin@arp242.net>
+>
+> Permission to use, copy, modify, and/or distribute this software for any purpose
+> with or without fee is hereby granted, provided that the above copyright notice
+> and this permission notice appear in all copies.
+>
+> THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+> REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+> FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+> INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+> OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+> TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+> THIS SOFTWARE.
 
 ## Loaded at runtime, not in this repository
 
