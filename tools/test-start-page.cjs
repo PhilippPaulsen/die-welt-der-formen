@@ -1,7 +1,7 @@
 /*
  * tools/test-start-page.cjs - task 139: the start pages (index.html, index_d.html) and the menus of all 8 pages.
  *   node tools/test-start-page.cjs
- * Task 171: the black Studio block is gone; the Studio link is a text link at the end of the last paragraph; the only script is gallery.js (the gallery).
+ * Task 171: the black Studio block is gone; the Studio link is a text link at the end of the last paragraph; the scripts are gallery.js (the gallery) and, since task 273, the local audience counter.
  * The embedded prototype is gone (no p5, no cdnjs, no p5_prototype script, no interface block), the Studio entry is there with the language in its link, every menu lists
  * Studio directly after Start with the language in its link, the dead CSS of the prototype is gone, and p5_prototype/ and notebooks/p5.min.js are still in place.
  */
@@ -23,10 +23,11 @@ const TEXT = {
     'This research project aims to make Wilhelm Ostwald’s theory of form accessible to a wider audience. In the fall of 2027, a critical new edition will be published by Spector Books Leipzig, including previously unpublished manuscripts and fragments. This edition will contextualize Ostwald’s work within the intersections of science and art, lawfulness and intuition, ornament and figuration. Complementing the publication, this digital platform (currently in beta) invites users to explore Ostwald’s texts, shapes, and principles through interactive graphics. In the [studio/?lang=en|Studio] you can explore the forms yourself.'],
 };
 const PAGES = [['index', 'en'], ['harmony', 'en'], ['world', 'en'], ['about', 'en'], ['index_d', 'de'], ['harmony_d', 'de'], ['world_d', 'de'], ['about_d', 'de']];
+const COUNTER = '<script data-goatcounter="https://die-welt-der-formen.goatcounter.com/count" async src="studio-site/count.js">';
 for (const [p, lang] of [['index', 'en'], ['index_d', 'de']]) {
     const h = read(p + '.html');
     check(`${p}.html: no cdnjs, no p5, no p5_prototype, no interface block`, !/cdnjs|p5\.min|p5\.dom|p5\.sound|p5_prototype|interface-container|p5-controls|canvas-container|btn-help|help-overlay/.test(h));
-    check(`${p}.html: the only script is gallery.js (deferred, no inline script, no other source)`, J((h.match(/<script\b[^>]*>/gi) || [])) === J(['<script src="gallery.js" defer>']) && !/<script[^>]*>\s*[^<\s]/i.test(h.replace(/<script src="gallery\.js" defer><\/script>/, '')));
+    check(`${p}.html: two scripts only: gallery.js (deferred) and the local audience counter (task 273; no inline script, no other source)`, J((h.match(/<script\b[^>]*>/gi) || [])) === J(['<script src="gallery.js" defer>', COUNTER]) && !/<script[^>]*>\s*[^<\s]/i.test(h.replace(/<script src="gallery\.js" defer><\/script>/, '').replace(COUNTER + '</script>', '')));
     check(`${p}.html: the black Studio block and its note are gone`, !/studio-entry/.test(h));
     const paras = [...h.match(/<section class="content">[\s\S]*<\/section>/)[0].matchAll(/<p>([\s\S]*?)<\/p>/g)].map(m => m[1].replace(/<a class="studio-link" href="([^"]+)">([^<]*)<\/a>/, '[$1|$2]').replace(/<\/?em>/g, '*').replace(/\s+/g, ' ').trim());
     check(`${p}.html: three paragraphs; the first two word for word as before`, paras.length === 3 && paras[0] === TEXT[lang][0] && paras[1] === TEXT[lang][1], paras.length);

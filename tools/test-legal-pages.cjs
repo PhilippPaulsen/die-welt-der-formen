@@ -109,6 +109,18 @@ for (const lang of ['en', 'de']) {
     const extra = [...hosts].filter(h => h !== 'bachmann-paulsen.de' && h !== 'www.die-welt-der-formen.de');
     check('all pages: scripts, images, stylesheets, preloads only from the font host and the own domain (canonical, og)', extra.length === 0, extra.join(', '));
     const scriptsOf = h => [...stripComments(h).matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\ssrc="[^"]*"/g)].map(m => m[0]).join('\n');
+    // task 273: the ONE counting script is the local copy of GoatCounter's count.js with the endpoint of the own account; no other counter, none on 404.html
+    const COUNT_RE = /<script data-goatcounter="https:\/\/die-welt-der-formen\.goatcounter\.com\/count" async src="((?:\.\.\/)*)studio-site\/count\.js"><\/script>/g;
+    const wrong = pages.filter(f => {
+        const n = (stripComments(read(f)).match(COUNT_RE) || []).length;
+        return f === '404.html' ? n !== 0 : n !== 1;
+    });
+    check('the audience counter (local studio-site/count.js, own endpoint) is on every main page and every /p/ stub exactly once, and not on 404.html', wrong.length === 0, wrong.join(', '));
+    check('no other counter in the pages: of all <script> tags only that one names goatcounter, and no tag, style or inline script outside the privacy text does (the privacy text of About may name it)', pages.every(f => {
+        const h = stripComments(read(f)), tags = h.match(/<script\b[^>]*>/g) || [], withGc = tags.filter(t => /goatcounter/i.test(t));
+        const outside = h.replace(/<div class="legal content"[\s\S]*?\n  <\/div>/, '').replace(/<script data-goatcounter="[^"]*" async src="[^"]*"><\/script>/g, '');
+        return withGc.length === (f === '404.html' ? 0 : 1) && !/goatcounter/i.test(outside);
+    }));
     check('no analytics, tracking or cookie code in the scripts of the pages (the visible privacy text may say the word)', !pages.some(f => /gtag|googletagmanager|analytics|matomo|plausible|document\.cookie/i.test(scriptsOf(read(f)))));
 }
 

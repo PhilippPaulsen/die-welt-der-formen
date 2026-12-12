@@ -12,6 +12,9 @@
  *    out of the URL its snapshot is bound to (generator task 138). The hash (the tab) is kept.
  *  - task 246: the three legal links (Legal notice / Privacy / Licences, Impressum / Datenschutz / Lizenzen) as the last row of the block, under EN | DE: about.html#impressum | #datenschutz | #lizenzen
  *    (about_d.html in German), the same targets as the footer of the website pages (task 243). They follow the Studio's language like the other links ('langchange').
+ *  - task 273: loads the audience counter (studio-site/count.js, a local copy of GoatCounter's count.js; page views only, endpoint die-welt-der-formen.goatcounter.com) by adding
+ *    `<script data-goatcounter=... async src=.../studio-site/count.js>` to the head. The counter itself skips localhost and the browsers that switched it off with #toggle-goatcounter.
+ *    Only the Studio page (index.html) loads this file; the Formorgel and the Farborgel are not counted.
  *  Reads from the generator: uiI18n.lang only. Writes nothing of its own to storage.
  * window.wofSiteNav = { links(lang), langUrl(href, lang), root } (for the test)
  */
@@ -24,6 +27,7 @@
     en: { start: 'Start', harmony: 'Harmony', world: 'World', about: 'About', studio: 'Studio', nav: 'Website', open: 'Website: Start, Harmony, World, About', lang: 'Language' },
     de: { start: 'Start', harmony: 'Harmonie', world: 'Welt', about: 'Über', studio: 'Studio', nav: 'Website', open: 'Website: Start, Harmonie, Welt, Über', lang: 'Sprache' }
   };
+  var COUNT_ENDPOINT = 'https://die-welt-der-formen.goatcounter.com/count';
   var PAGES = { start: 'index', harmony: 'harmony', world: 'world', about: 'about' };
   var ORDER = ['start', 'studio', 'harmony', 'world', 'about'];
 
@@ -106,9 +110,17 @@
     panel.hidden = !open;
     button.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
+  // task 273: the page-view counter, once per page
+  function loadCounter() {
+    if (document.querySelector('script[data-goatcounter]')) return;
+    var s = el('script', { 'data-goatcounter': COUNT_ENDPOINT, src: root + 'studio-site/count.js' });
+    s.async = true;
+    document.head.appendChild(s);
+  }
   function init() {
     var header = document.querySelector('.app-header');
     if (!header || document.getElementById('btn-site-nav')) return;
+    loadCounter();
     // the menu values (size, weight, colours) are shared with the website: menu.css first, then the panel's own rules
     ['menu.css', 'site-nav.css'].forEach(function (f) { document.head.appendChild(el('link', { rel: 'stylesheet', href: root + 'studio-site/' + f })); });
     // task 177: the frameless hamburger, the SAME drawing as the website's menu button (style.css .dropbtn svg): viewBox 0 0 18 14, three lines of 2px, no ring
