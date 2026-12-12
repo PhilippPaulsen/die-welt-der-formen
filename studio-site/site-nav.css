@@ -46,6 +46,19 @@ html .app-header .icon-btn.site-nav-btn, html.ph .app-header .icon-btn.site-nav-
 .site-nav-block li span[aria-current="page"],
 .site-nav-lang a[aria-current="true"] { color: var(--menu-ink, #000); }
 .site-nav-lang { display: flex; gap: 16px; padding-top: 8px; }
+/* task 246: the legal links, one row under EN | DE (wraps when the panel is narrow); same size, weight and colours as every menu entry (menu.css) */
+.site-nav-legal { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-hairline, #d9d9d9); }
+.site-nav-legal a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--menu-fs, 18px);
+  font-weight: var(--menu-fw, 400);
+  color: var(--menu-muted, #757575);
+  text-decoration: none;
+}
+.site-nav-legal a:hover,
+.site-nav-legal a:focus-visible { color: var(--menu-ink, #000); }
 
 /* phone: the panel is a sheet across the whole width under the header (the header is 40px high there) */
 @media (max-width: 767px) {
