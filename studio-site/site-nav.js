@@ -10,6 +10,8 @@
  *  - the links follow the Studio's language (uiI18n.lang, 'de' | 'en'): EN -> index.html, harmony.html, world.html, about.html; DE -> the *_d.html pages. They are rewritten on 'langchange'.
  *  - EN | DE: a language switch = a reload of the Studio with the other ?lang= (location.assign); the autosave of the Studio survives it because core/session-store.js leaves `lang`
  *    out of the URL its snapshot is bound to (generator task 138). The hash (the tab) is kept.
+ *  - task 246: the three legal links (Legal notice / Privacy / Licences, Impressum / Datenschutz / Lizenzen) as the last row of the block, under EN | DE: about.html#impressum | #datenschutz | #lizenzen
+ *    (about_d.html in German), the same targets as the footer of the website pages (task 243). They follow the Studio's language like the other links ('langchange').
  *  Reads from the generator: uiI18n.lang only. Writes nothing of its own to storage.
  * window.wofSiteNav = { links(lang), langUrl(href, lang), root } (for the test)
  */
@@ -33,6 +35,17 @@
       return { id: id, label: TEXT[l][id], href: id === 'studio' ? null : root + PAGES[id] + (l === 'de' ? '_d' : '') + '.html' };
     });
   }
+  // task 246: the legal links, [{ id, label, href }]; the anchors are the sections of About (about.html / about_d.html)
+  var LEGAL = {
+    en: { label: 'Legal', items: [['impressum', 'Legal notice'], ['datenschutz', 'Privacy'], ['lizenzen', 'Licences']] },
+    de: { label: 'Rechtliches', items: [['impressum', 'Impressum'], ['datenschutz', 'Datenschutz'], ['lizenzen', 'Lizenzen']] }
+  };
+  function legalLinks(l) {
+    l = l === 'en' ? 'en' : 'de';
+    return LEGAL[l].items.map(function (x) {
+      return { id: x[0], label: x[1], href: root + 'about' + (l === 'de' ? '_d' : '') + '.html#' + x[0] };
+    });
+  }
   // the same page with the other language: ?lang= replaced or added, everything else (other parameters, the hash) kept
   function langUrl(href, l) {
     var u = new URL(href);
@@ -53,8 +66,9 @@
     var nav = el('nav', { id: id, 'class': 'site-nav-block' });
     var ul = el('ul', {});
     var sw = el('div', { 'class': 'site-nav-lang', role: 'group' });
-    nav.appendChild(ul); nav.appendChild(sw);
-    var b = { nav: nav, ul: ul, sw: sw };
+    var legal = el('div', { 'class': 'site-nav-legal', role: 'group' });
+    nav.appendChild(ul); nav.appendChild(sw); nav.appendChild(legal);
+    var b = { nav: nav, ul: ul, sw: sw, legal: legal };
     blocks.push(b);
     return b;
   }
@@ -77,6 +91,9 @@
       a.addEventListener('click', function (e) { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); location.assign(langUrl(location.href, code)); });
       b.sw.appendChild(a);
     });
+    b.legal.setAttribute('aria-label', LEGAL[l].label);
+    b.legal.textContent = '';
+    legalLinks(l).forEach(function (x) { b.legal.appendChild(el('a', { href: x.href }, [x.label])); });
   }
   function refreshAll() {
     blocks.forEach(refreshBlock);
@@ -118,6 +135,6 @@
     document.addEventListener('langchange', refreshAll);
   }
 
-  window.wofSiteNav = { links: links, langUrl: langUrl, root: root };
+  window.wofSiteNav = { links: links, legalLinks: legalLinks, langUrl: langUrl, root: root };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
