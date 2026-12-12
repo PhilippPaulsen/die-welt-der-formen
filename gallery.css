@@ -5,6 +5,7 @@
 :root { --g-cv: min(560px, calc(100vw - 32px)); --g-target: 36px; --g-radius: 6px; --g-hover: #f0f0f0; }
 @media (pointer: coarse) { :root { --g-target: 48px; } }
 .start-page .content { max-width: 560px; }
+@media (min-width: 901px) { .start-page .site-footer { max-width: 560px; } }   /* task 245: the footer follows the 560 px column (style.css: 600 px) */
 .start-page .content h2 { margin-top: 1.2em; }
 .start-page .content a.studio-link, .start-page .content a.studio-link:visited { color: #000; text-decoration: underline; white-space: nowrap; }
 .gallery .ico { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; width: 18px; height: 18px; }
