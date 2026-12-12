@@ -46,13 +46,20 @@ html .app-header .icon-btn.site-nav-btn, html.ph .app-header .icon-btn.site-nav-
 .site-nav-block li span[aria-current="page"],
 .site-nav-lang a[aria-current="true"] { color: var(--menu-ink, #000); }
 .site-nav-lang { display: flex; gap: 16px; padding-top: 8px; }
-/* task 246: the legal links, one row under EN | DE (wraps when the panel is narrow); same size, weight and colours as every menu entry (menu.css) */
-.site-nav-legal { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-hairline, #d9d9d9); }
+/* task 275: with a mouse the entries and the language links are 32 px high; a finger (a coarse pointer, and every device that does not say) keeps the 44 px above */
+@media (pointer: fine) {
+  .site-nav-block li a,
+  .site-nav-block li span,
+  .site-nav-lang a { min-height: 32px; }
+}
+/* task 246 / 275: the legal links, three lines under EN | DE, small like the footer of the website pages (14 px, line height 1.5, colour from menu.css); each line is 24 px high to hit */
+.site-nav-legal { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--color-hairline, #d9d9d9); }
 .site-nav-legal a {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  font-size: var(--menu-fs, 18px);
+  min-height: 24px;
+  font-size: 14px;
+  line-height: 1.5;
   font-weight: var(--menu-fw, 400);
   color: var(--menu-muted, #757575);
   text-decoration: none;

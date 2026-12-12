@@ -10,8 +10,8 @@
  *  - the links follow the Studio's language (uiI18n.lang, 'de' | 'en'): EN -> index.html, harmony.html, world.html, about.html; DE -> the *_d.html pages. They are rewritten on 'langchange'.
  *  - EN | DE: a language switch = a reload of the Studio with the other ?lang= (location.assign); the autosave of the Studio survives it because core/session-store.js leaves `lang`
  *    out of the URL its snapshot is bound to (generator task 138). The hash (the tab) is kept.
- *  - task 246: the three legal links (Legal notice / Privacy / Licences, Impressum / Datenschutz / Lizenzen) as the last row of the block, under EN | DE: about.html#impressum | #datenschutz | #lizenzen
- *    (about_d.html in German), the same targets as the footer of the website pages (task 243). They follow the Studio's language like the other links ('langchange').
+ *  - task 246: the legal links (Legal notice / Privacy, Impressum / Datenschutz) as the last two lines of the block (task 275: small, one under the other; Licences / Lizenzen were dropped from the menu:
+ *    the way there is About -> the footer), under EN | DE: about.html#impressum | #datenschutz (about_d.html in German), the same targets as the footer of the website pages (task 243). They follow the Studio's language like the other links ('langchange').
  *  - task 273: loads the audience counter (studio-site/count.js, a local copy of GoatCounter's count.js; page views only, endpoint die-welt-der-formen.goatcounter.com) by adding
  *    `<script data-goatcounter=... async src=.../studio-site/count.js>` to the head. The counter itself skips localhost and the browsers that switched it off with #toggle-goatcounter.
  *    Only the Studio page (index.html) loads this file; the Formorgel and the Farborgel are not counted.
@@ -41,8 +41,8 @@
   }
   // task 246: the legal links, [{ id, label, href }]; the anchors are the sections of About (about.html / about_d.html)
   var LEGAL = {
-    en: { label: 'Legal', items: [['impressum', 'Legal notice'], ['datenschutz', 'Privacy'], ['lizenzen', 'Licences']] },
-    de: { label: 'Rechtliches', items: [['impressum', 'Impressum'], ['datenschutz', 'Datenschutz'], ['lizenzen', 'Lizenzen']] }
+    en: { label: 'Legal', items: [['impressum', 'Legal notice'], ['datenschutz', 'Privacy']] },
+    de: { label: 'Rechtliches', items: [['impressum', 'Impressum'], ['datenschutz', 'Datenschutz']] }
   };
   function legalLinks(l) {
     l = l === 'en' ? 'en' : 'de';
@@ -142,6 +142,17 @@
       var wrap = el('div', { 'class': 'site-nav-help' }, [hb.nav]);
       var close = document.getElementById('close-help');
       help.insertBefore(wrap, close || null);
+    }
+    // task 275: the Help dialog (generator: max-height, scrolls inside) is taller with the menu block in it and opens scrolled to the Close button (focus), so its first lines were cut at the top edge.
+    // Once per opening (the class `hidden` goes away) the dialog is put back to its top. Focus and the generator's dialog are not touched: Close keeps the focus, Tab and Enter work as before.
+    var helpOv = document.getElementById('help-overlay');
+    if (helpOv && typeof MutationObserver === 'function') {
+      var wasHidden = helpOv.classList.contains('hidden');
+      new MutationObserver(function () {
+        var hidden = helpOv.classList.contains('hidden');
+        if (wasHidden && !hidden) { var c = helpOv.querySelector('.dialog-content'); if (c) c.scrollTop = 0; }
+        wasHidden = hidden;
+      }).observe(helpOv, { attributes: true, attributeFilter: ['class'] });
     }
     refreshAll();
     document.addEventListener('langchange', refreshAll);
