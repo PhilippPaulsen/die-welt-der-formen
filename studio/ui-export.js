@@ -57,6 +57,7 @@ function exportSignatureNow() {
  */
 (function () {
   const input = document.getElementById('export-name'), btn = document.getElementById('export-name-from-pattern'), note = document.getElementById('export-signature-note'), overlay = document.getElementById('export-overlay');
+  const explain = document.getElementById('export-signature-explain'), more = document.getElementById('export-signature-more');   // task 291 (both optional)
   if (!input || !btn || !note || typeof exportName === 'undefined' || typeof sigFormFromConnections !== 'function') return;
   const WHY = { lines: 'export.sig.no.lines', layers: 'export.sig.no.layers', net: 'export.sig.no.net', symmetry: 'export.sig.no.symmetry', free: 'export.sig.no.free', long: 'export.sig.no.long' };
   const tr = (key, params) => (typeof UI !== 'undefined' && UI.t ? UI.t(key, params) : key);
@@ -68,13 +69,21 @@ function exportSignatureNow() {
     last = c;
     if (key === shown) return;
     shown = key;
-    const lines = [], locked = !c.stem;
-    if (c.stem) { lines.push(tr('export.sig.display', { name: c.form.display })); lines.push(tr('export.sig.file', { name: c.stem })); lines.push(tr('export.sig.scope')); }
+    const lines = [], facts = [], locked = !c.stem;
+    // task 291: the success lines (display name, file name, scope) go into the explanation behind the "?"; the note keeps the reason of a locked button and the stale hint
+    if (c.stem) { facts.push(tr('export.sig.display', { name: c.form.display })); facts.push(tr('export.sig.file', { name: c.stem })); facts.push(tr('export.sig.scope')); }
     else lines.push(tr(WHY[c.reason]));
     const field = typeof exportName === 'string' ? exportName : '', looksLikeForm = field !== '' && sigParseFile(field).ok;
     if (looksLikeForm && field !== c.stem) lines.push(tr('export.sig.stale'));
     const text = lines.join('\n');
     if (note.textContent !== text) note.textContent = text;
+    const state = locked ? 'locked' : 'ok';
+    if (note.getAttribute('data-state') !== state) note.setAttribute('data-state', state);   // task 291: CSS hides the "?" while locked
+    if (explain) {
+      const ft = facts.join('\n');
+      if (explain.textContent !== ft) explain.textContent = ft;
+      if (locked && !explain.hasAttribute('hidden')) { explain.setAttribute('hidden', ''); if (more) more.setAttribute('aria-expanded', 'false'); }   // nothing left to explain: fold it
+    }
     if (btn.getAttribute('aria-disabled') !== String(locked)) btn.setAttribute('aria-disabled', String(locked));
     if (locked) btn.setAttribute('title', tr(WHY[c.reason])); else btn.removeAttribute('title');
   }
@@ -90,4 +99,87 @@ function exportSignatureNow() {
   if (typeof UI !== 'undefined' && UI.onSync) UI.onSync(function () { if (!overlay || !overlay.classList.contains('hidden')) render(); });
   if (overlay) new MutationObserver(function () { if (!overlay.classList.contains('hidden')) { shown = null; render(); } }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
   render();
+})();
+
+/*
+ * Task 290: the tabs "Bild | Animation" of the Download dialog (#export-tabs, #export-panel-image, #export-panel-anim). UI only.
+ *   - The tabs exist only while #export-anim is not hidden (sketch.js alone sets that; here it is only READ and observed) and the mode is not Einfach; otherwise the bar is hidden and the dialog shows the image panel as before.
+ *   - The shown tab is derived: no animation -> image; an animation export running (animExportUi.running, read only) -> animation; else the tab the person chose last. The choice is kept in this page only (a variable:
+ *     not in the session, not in localStorage), and the first one is the image tab.
+ *   - While the export runs the tab Bild is aria-disabled with a reason (UI.setDisabled). If the animation goes away while the focus is in its panel, the focus moves to the tab Bild (or, with no bar, to PNG).
+ *   - Keys: left / right arrow, Home, End move and select (automatic activation); one tab stop: only the shown tab has tabindex 0.
+ */
+(function () {
+  const g = (id) => document.getElementById(id);
+  const overlay = g('export-overlay'), bar = g('export-tabs'), tImg = g('export-tab-image'), tAnim = g('export-tab-anim'), pImg = g('export-panel-image'), pAnim = g('export-panel-anim'), anim = g('export-anim'), run = g('export-anim-run');
+  if (!overlay || !bar || !tImg || !tAnim || !pImg || !pAnim || !anim) return;
+  const tr = (key) => (typeof UI !== 'undefined' && UI.t ? UI.t(key) : key);
+  let chosen = 'image';   // the last tab a person chose: this page only
+  function running() { try { return typeof animExportUi !== 'undefined' && !!animExportUi.running; } catch (e) { return false; } }
+  function available() { return !anim.hidden && document.documentElement.getAttribute('data-mode') !== 'simple'; }
+  function render() {
+    const avail = available(), busy = avail && running();
+    const shown = !avail ? 'image' : (busy ? 'anim' : chosen);
+    const hadFocusInAnim = pAnim.contains(document.activeElement);
+    if (bar.hidden === avail) bar.hidden = !avail;
+    tImg.setAttribute('aria-selected', String(shown === 'image')); tImg.setAttribute('tabindex', shown === 'image' ? '0' : '-1');
+    tAnim.setAttribute('aria-selected', String(shown === 'anim')); tAnim.setAttribute('tabindex', shown === 'anim' ? '0' : '-1');
+    if (pImg.hidden !== (shown !== 'image')) pImg.hidden = shown !== 'image';
+    if (pAnim.hidden !== (shown !== 'anim')) pAnim.hidden = shown !== 'anim';
+    if (typeof UI !== 'undefined' && UI.setDisabled) UI.setDisabled(tImg, busy ? tr('export.tab.busy') : '');
+    else if (busy) tImg.setAttribute('aria-disabled', 'true'); else tImg.removeAttribute('aria-disabled');
+    if (hadFocusInAnim && shown === 'image') { const t = bar.hidden ? g('export-png') : tImg; if (t && t.focus) t.focus(); }
+  }
+  function choose(which, focus) {
+    if (which === 'image' && tImg.getAttribute('aria-disabled') === 'true') return;   // the export keeps the animation tab
+    if (!available()) return;
+    chosen = which; render();
+    if (focus) (which === 'image' ? tImg : tAnim).focus();
+  }
+  tImg.addEventListener('click', function () { choose('image', false); });
+  tAnim.addEventListener('click', function () { choose('anim', false); });
+  bar.addEventListener('keydown', function (e) {
+    const k = e.key;
+    if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Home' && k !== 'End') return;
+    e.preventDefault();
+    const cur = tAnim.getAttribute('aria-selected') === 'true' ? 'anim' : 'image';
+    const next = k === 'Home' ? 'image' : (k === 'End' ? 'anim' : (cur === 'image' ? 'anim' : 'image'));
+    choose(next, true);
+  });
+  if (typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver(render);
+    mo.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+    mo.observe(anim, { attributes: true, attributeFilter: ['hidden'] });   // read only: sketch.js owns it
+    if (run) mo.observe(run, { attributes: true, attributeFilter: ['hidden'] });   // the export starts / ends (sketch.js lock())
+  }
+  document.addEventListener('modechange', render);
+  if (typeof UI !== 'undefined' && UI.onSync) UI.onSync(render);
+  render();
+})();
+
+/*
+ * Task 291: the "?" buttons of the Download dialog (.export-more, aria-controls = the explanation): a click, Enter or Space toggles `hidden` of the explanation and aria-expanded; the focus stays on the button.
+ * No key handler of its own: Escape is the dialog's (UI.dialog) and closes the whole dialog, there is no second step.
+ * The dialog title and the label of the dialog: UI.dialog (ui.js) reads aria-label once from the title; here it follows the text after a language change (event langchange) and at load.
+ */
+(function () {
+  const overlay = document.getElementById('export-overlay');
+  if (!overlay || typeof overlay.querySelectorAll !== 'function') return;
+  Array.prototype.forEach.call(overlay.querySelectorAll('.export-more'), function (b) {
+    b.addEventListener('click', function () {
+      const target = document.getElementById(b.getAttribute('aria-controls') || '');
+      if (!target) return;
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      if (open) target.removeAttribute('hidden'); else target.setAttribute('hidden', '');
+    });
+  });
+  const heading = overlay.querySelector('strong');
+  function label() {
+    if (!heading) return;
+    const t = heading.textContent.replace(/[:\u2026]+$/, '').trim();
+    if (t && overlay.getAttribute('aria-label') !== t) overlay.setAttribute('aria-label', t);
+  }
+  if (typeof document.addEventListener === 'function') document.addEventListener('langchange', label);
+  label();
 })();
