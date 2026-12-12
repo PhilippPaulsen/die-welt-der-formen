@@ -7,7 +7,7 @@ Stand: 2026-12-10 (Task 223). Entries marked **zu prüfen** are not yet fully ba
 
 | Name | Version | Licence | Source / URL | Licence text |
 |---|---|---|---|---|
-| p5.js | 1.9.0 (`studio/vendor/p5-1.9.0.js`, non-minified `lib/p5.js`) | LGPL-2.1 | https://github.com/processing/p5.js, file from https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.js | `studio/vendor/p5-LICENSE.txt` |
+| p5.js | 1.9.0 (`studio/vendor/p5-1.9.0.js`, non-minified `lib/p5.js`; **one line modified**, task 247: the translation download is switched off, see `studio/vendor/VERSIONS.md`) | LGPL-2.1 | https://github.com/processing/p5.js, file from https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.js | `studio/vendor/p5-LICENSE.txt` |
 | p5.js | 1.11.2 (`notebooks/p5.min.js`, minified `lib/p5.min.js`) | LGPL-2.1 | https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js | `notebooks/p5-LICENSE.txt` |
 | Observable notebook template | – | ISC-style (Observable, Inc., 2021) | https://observablehq.com (notebook export) | `LICENSE.txt` |
 | @observablehq/runtime | 4.28.0 (`vendor/observablehq-runtime-4.28.0.js`, `dist/runtime.js`) | ISC | https://github.com/observablehq/runtime, npm tarball `@observablehq/runtime@4.28.0` | `vendor/observablehq-runtime-LICENSE.txt` |
@@ -23,7 +23,7 @@ Stand: 2026-12-10 (Task 223). Entries marked **zu prüfen** are not yet fully ba
 
 | Name | Version | Licence | Source / URL | Note |
 |---|---|---|---|---|
-| p5.js translations | resolved by p5 1.9.0 | part of p5.js (LGPL-2.1) | https://cdn.jsdelivr.net/npm/p5/translations/ | requested by p5 itself (studio); **zu prüfen** whether the unpinned path is reached in practice |
+| p5.js translations | resolved by p5 1.9.0 | part of p5.js (LGPL-2.1) | https://cdn.jsdelivr.net/npm/p5/translations/ | **no longer requested** (task 247, 2026-12-12): switched off in `studio/vendor/p5-1.9.0.js`; p5's console messages stay English. `notebooks/p5.min.js` (1.11.2) still contains the URL string but no page loads that file |
 
 ## npm (`package-lock.json`)
 
