@@ -109,6 +109,14 @@ for (const lang of ['en', 'de']) {
     const extra = [...hosts].filter(h => h !== 'bachmann-paulsen.de' && h !== 'www.die-welt-der-formen.de');
     check('all pages: scripts, images, stylesheets, preloads only from the font host and the own domain (canonical, og)', extra.length === 0, extra.join(', '));
     const scriptsOf = h => [...stripComments(h).matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\ssrc="[^"]*"/g)].map(m => m[0]).join('\n');
+    // task 273: the ONE counting script is the local copy of GoatCounter's count.js with the endpoint of the own account; no other counter, none on 404.html
+    const COUNT_RE = /<script data-goatcounter="https:\/\/die-welt-der-formen\.goatcounter\.com\/count" async src="((?:\.\.\/)*)studio-site\/count\.js"><\/script>/g;
+    const wrong = pages.filter(f => {
+        const n = (stripComments(read(f)).match(COUNT_RE) || []).length;
+        return f === '404.html' ? n !== 0 : n !== 1;
+    });
+    check('the audience counter (local studio-site/count.js, own endpoint) is on every main page and every /p/ stub exactly once, and not on 404.html', wrong.length === 0, wrong.join(', '));
+    check('no other counter, pixel or beacon in the pages (goatcounter appears only in that one tag)', pages.every(f => (stripComments(read(f)).match(/goatcounter/gi) || []).length === (f === '404.html' ? 0 : 2)));
     check('no analytics, tracking or cookie code in the scripts of the pages (the visible privacy text may say the word)', !pages.some(f => /gtag|googletagmanager|analytics|matomo|plausible|document\.cookie/i.test(scriptsOf(read(f)))));
 }
 
