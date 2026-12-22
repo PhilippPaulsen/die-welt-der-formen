@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "views": [
+    {
+      "slug": "ansicht-01-dreieck-linie",
+      "order": 1,
+      "file": "ansicht-01-dreieck-linie.session.json",
+      "image": "ansicht-01-dreieck-linie.webp",
+      "og": "ansicht-01-dreieck-linie.png",
+      "title": {
+        "de": "Dreieck, Linien",
+        "en": "Triangle, lines"
+      },
+      "description": {
+        "de": "Eine Linie zwischen zwei Knoten, gedreht und gespiegelt.",
+        "en": "One line between two nodes, rotated and reflected."
+      },
+      "caption": {
+        "de": "Eine Linie zwischen zwei Knoten, gedreht und gespiegelt.",
+        "en": "One line between two nodes, rotated and reflected."
+      },
+      "alt": {
+        "de": "Schwarze Linien bilden Sterne auf Weiß, in der Mitte Knotenpunkte.",
+        "en": "Black lines form stars on white, with node dots in the middle."
+      }
+    },
+    {
+      "slug": "ansicht-02-dreieck-flaeche",
+      "order": 2,
+      "file": "ansicht-02-dreieck-flaeche.session.json",
+      "image": "ansicht-02-dreieck-flaeche.webp",
+      "og": "ansicht-02-dreieck-flaeche.png",
+      "title": {
+        "de": "Dreieck, Grautöne",
+        "en": "Triangle, grays"
+      },
+      "description": {
+        "de": "Die Flächen dazwischen, in Grautönen.",
+        "en": "The areas in between, in grays."
+      },
+      "caption": {
+        "de": "Die Flächen dazwischen, in Grautönen.",
+        "en": "The areas in between, in grays."
+      },
+      "alt": {
+        "de": "Weiße Sterne mit Flächen in Hellgrau, Dunkelgrau und Schwarz.",
+        "en": "White stars with light gray, dark gray and black areas."
+      }
+    },
+    {
+      "slug": "ansicht-03-dreieck-farbe",
+      "order": 3,
+      "file": "ansicht-03-dreieck-farbe.session.json",
+      "image": "ansicht-03-dreieck-farbe.webp",
+      "og": "ansicht-03-dreieck-farbe.png",
+      "title": {
+        "de": "Dreieck, Farbe",
+        "en": "Triangle, color"
+      },
+      "description": {
+        "de": "Dieselben Flächen in Farben.",
+        "en": "The same areas in color."
+      },
+      "caption": {
+        "de": "Dieselben Flächen in Farben.",
+        "en": "The same areas in color."
+      },
+      "alt": {
+        "de": "Rote Sterne mit blauen, gelben und türkisen Flächen.",
+        "en": "Red stars with blue, yellow and turquoise areas."
+      }
+    },
+    {
+      "slug": "ansicht-04-dreieck-netz",
+      "order": 4,
+      "file": "ansicht-04-dreieck-netz.session.json",
+      "image": "ansicht-04-dreieck-netz.webp",
+      "og": "ansicht-04-dreieck-netz.png",
+      "title": {
+        "de": "Dreieck, Netz",
+        "en": "Triangle, net"
+      },
+      "description": {
+        "de": "Dasselbe Muster, verformt: ein Netz.",
+        "en": "The same pattern, distorted into a net."
+      },
+      "caption": {
+        "de": "Dasselbe Muster, verformt: ein Netz.",
+        "en": "The same pattern, distorted into a net."
+      },
+      "alt": {
+        "de": "Rote, pinke und violette Flächen, nach oben perspektivisch kleiner.",
+        "en": "Red, pink and violet areas, shrinking in perspective towards the top."
+      }
+    },
+    {
+      "slug": "ansicht-05-quadrat-flaeche",
+      "order": 5,
+      "file": "ansicht-05-quadrat-flaeche.session.json",
+      "image": "ansicht-05-quadrat-flaeche.webp",
+      "og": "ansicht-05-quadrat-flaeche.png",
+      "title": {
+        "de": "Quadrat, schwarz und weiß",
+        "en": "Square, black and white"
+      },
+      "description": {
+        "de": "Drei Linien im Quadrat, schwarz und weiß.",
+        "en": "Three lines in a square, black and white."
+      },
+      "caption": {
+        "de": "Drei Linien im Quadrat, schwarz und weiß.",
+        "en": "Three lines in a square, black and white."
+      },
+      "alt": {
+        "de": "Schwarze vierzackige Sterne auf Weiß, drei mal drei, mit Knotenpunkten.",
+        "en": "Black four-pointed stars on white, three by three, with node dots."
+      }
+    },
+    {
+      "slug": "ansicht-06-quadrat-netz",
+      "order": 6,
+      "file": "ansicht-06-quadrat-netz.session.json",
+      "image": "ansicht-06-quadrat-netz.webp",
+      "og": "ansicht-06-quadrat-netz.png",
+      "title": {
+        "de": "Quadrat, Farbe und Netz",
+        "en": "Square, color and net"
+      },
+      "description": {
+        "de": "Mit Farben, auf einem anderen Netz.",
+        "en": "In color, on a different net."
+      },
+      "caption": {
+        "de": "Mit Farben, auf einem anderen Netz.",
+        "en": "In color, on a different net."
+      },
+      "alt": {
+        "de": "Rot-blaue Sterne, die Felder wachsen nach rechts unten.",
+        "en": "Red and blue stars, with cells growing towards the bottom right."
+      }
+    },
+    {
+      "slug": "ansicht-07-sechseck-flaeche",
+      "order": 7,
+      "file": "ansicht-07-sechseck-flaeche.session.json",
+      "image": "ansicht-07-sechseck-flaeche.webp",
+      "og": "ansicht-07-sechseck-flaeche.png",
+      "title": {
+        "de": "Sechseck, Drehung",
+        "en": "Hexagon, rotation"
+      },
+      "description": {
+        "de": "Linien im Sechseck: nur gedreht, nicht gespiegelt.",
+        "en": "Lines in the hexagon: rotated only, not reflected."
+      },
+      "caption": {
+        "de": "Linien im Sechseck: nur gedreht, nicht gespiegelt.",
+        "en": "Lines in the hexagon: rotated only, not reflected."
+      },
+      "alt": {
+        "de": "Schwarz-weiße Windräder, alle gleich gedreht, mit Knotenpunkten.",
+        "en": "Black-and-white pinwheels, all turning the same way, with node dots."
+      }
+    },
+    {
+      "slug": "ansicht-08-sechseck-netz",
+      "order": 8,
+      "file": "ansicht-08-sechseck-netz.session.json",
+      "image": "ansicht-08-sechseck-netz.webp",
+      "og": "ansicht-08-sechseck-netz.png",
+      "title": {
+        "de": "Sechseck, Farbe und Netz",
+        "en": "Hexagon, color and net"
+      },
+      "description": {
+        "de": "Farbe und Netz im Sechseck.",
+        "en": "Color and net in the hexagon."
+      },
+      "caption": {
+        "de": "Farbe und Netz im Sechseck.",
+        "en": "Color and net in the hexagon."
+      },
+      "alt": {
+        "de": "Blaue und ockerfarbene Windräder auf einem verzerrten Netz.",
+        "en": "Blue and ochre pinwheels on a distorted net."
+      }
+    },
+    {
+      "slug": "ansicht-09-quadrat-farben",
+      "order": 9,
+      "file": "ansicht-09-quadrat-farben.session.json",
+      "image": "ansicht-09-quadrat-farben.webp",
+      "og": "ansicht-09-quadrat-farben.png",
+      "title": {
+        "de": "Quadrat, eine Linie",
+        "en": "Square, one line"
+      },
+      "description": {
+        "de": "Eine Linie im Quadrat, farbig.",
+        "en": "One line in a square, in color."
+      },
+      "caption": {
+        "de": "Eine Linie im Quadrat, farbig.",
+        "en": "One line in a square, in color."
+      },
+      "alt": {
+        "de": "Gelbgrüne Achtecke zwischen Rot und Blau, schwarze Linien, Knotenpunkte.",
+        "en": "Yellow-green octagons amid red and blue, with black lines and node dots."
+      }
+    },
+    {
+      "slug": "ansicht-10-quadrat-truchet",
+      "order": 10,
+      "file": "ansicht-10-quadrat-truchet.session.json",
+      "image": "ansicht-10-quadrat-truchet.webp",
+      "og": "ansicht-10-quadrat-truchet.png",
+      "title": {
+        "de": "Quadrat, Truchet",
+        "en": "Square, Truchet"
+      },
+      "description": {
+        "de": "Dieselbe Kachel, anders gesetzt: Truchet.",
+        "en": "The same tile, placed differently: Truchet."
+      },
+      "caption": {
+        "de": "Dieselbe Kachel, anders gesetzt: Truchet.",
+        "en": "The same tile, placed differently: Truchet."
+      },
+      "alt": {
+        "de": "Ganze und geteilte gelbgrüne Achtecke auf Rot und Blau, umgestellt.",
+        "en": "Whole and split yellow-green octagons on red and blue, rearranged."
+      }
+    }
+  ]
+}
