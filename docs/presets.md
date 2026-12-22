@@ -10,9 +10,12 @@ Website part (task 163):
 - Tests: `node tools/test-presets.cjs` (stubs, 404, robots, contract with the synced Studio session code, no loss of an existing autosave).
 - Renaming a slug: add `"old": "new"` to `redirects` in the generator manifest (via the table), sync, rebuild.
 
-## Start page gallery (tasks 169 to 171)
-- Source: the manifest's optional `gallery` block per preset (`order`, `image`, `caption` DE/EN, `alt` DE/EN), written in the generator (`tools/presets/presets-table.json`, task 169). A new exhibit = a table entry (listed preset, next `order`, caption naming what is new against the previous image, alt text) + the image `assets/presets/<slug>.svg` + sync + `node tools/build-start.cjs`.
-- Images: the Studio's SVG export, clipped to the sheet by the generator's `tools/presets/clip-svg.js` (task 170, steps in `tools/presets/render-images.js`), 8 to 44 KB. `og:image` PNGs (600 x 600) come with task 172.
-- `node tools/build-start.cjs` writes the gallery (static HTML, readable without JavaScript, five slides under each other) between the markers in `index_d.html` and `index.html`; `--check` compares. `gallery.css` / `gallery.js` (no autoplay, arrows, arrow keys, swipe by scroll-snap) are linked from the two start pages only.
-- The frame sits where the Studio canvas sits (560 x 560 at x 360 / y 128; phone 343 at x 16 / y 48: since task 176 the start page's phone bar is 40 px like the Studio header). `tools/gallery-position-pins.json` holds the measured values.
-- Tests: `node tools/test-gallery.cjs`, `node tools/test-start-page.cjs`.
+## Start page gallery (tasks 169 to 171, ten views since 12/2026)
+- Source: `ansichten/manifest.json` (website-owned, NOT part of the Studio copy): per view slug, order, session file, image, title, description, caption DE/EN, alt DE/EN. The preset manifest's `gallery` blocks no longer feed the start page (they still give the old stubs their og:image:alt).
+- Session files `ansichten/<slug>.session.json`: the text the Studio itself writes after restoring the view (savedAt 0). Needed so that the loader recognises an untouched view and does not ask. After a Studio sync check this again (tools/test-presets.cjs section 11 and a browser run).
+- Images `assets/ansichten/<slug>.webp` (lossless, 1200 x 1200) and `<slug>.png` (600 x 600, og:image), both under 150 KB, with the licence note in their metadata.
+- A new or changed view: session file, images, manifest entry, `node tools/build-presets.cjs` (p/<slug>/ stubs), `node tools/build-start.cjs` (gallery), a real autosave in `tools/fixtures/ansichten-autosave/`.
+- `p/preset-loader.js`: a view's data-file is `../../ansichten/<slug>.session.json` (relative to studio/presets/); "unchanged" compares against both manifests.
+- `node tools/build-start.cjs` writes the gallery (static HTML, readable without JavaScript, slides under each other) between the markers in `index_d.html` and `index.html`; `--check` compares. `gallery.css` / `gallery.js` (no autoplay; arrows, arrow keys, swipe by scroll-snap, all endless: hidden copies of the last and first slide at the ends, the strip jumps to the original once it rests; sideways only) are linked from the two start pages only.
+- The frame sits where the Studio canvas sits (`tools/gallery-position-pins.json`).
+- Tests: `node tools/test-ansichten.cjs`, `node tools/test-gallery.cjs`, `node tools/test-presets.cjs`, `node tools/test-start-page.cjs`.

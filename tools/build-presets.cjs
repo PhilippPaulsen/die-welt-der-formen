@@ -1,6 +1,7 @@
 /**
  * tools/build-presets.cjs (task 163). The stub pages p/<slug>/index.html from studio/presets/manifest.json (the synced copy of the generator's manifest).
  *   node tools/build-presets.cjs [--check]      writes the stubs; --check only compares (exit 1 on a difference, used by tools/test-presets.cjs)
+ * Plus one stub per view of ansichten/manifest.json (the ten views of the start page's gallery, website-owned).
  * One stub per slug AND one per old slug of manifest.redirects (it opens the NEW preset, its canonical URL is the new one). Stubs are committed: GitHub Pages does not build.
  * Every stub: noindex (until the soft launch), title and description in German for the static meta tags (crawlers run no script), og:title/description/url/type, og:image = the 600 x 600 png of the preset (assets/presets/<slug>.png, task 172; the alt text is the gallery's or the description). The page text and the choice dialog are written by p/preset-loader.js (DE/EN, ?lang=). No font file is added: the pages load style.css (its @font-face points to the font host) and fall back to the system font stack.
  */
@@ -26,7 +27,7 @@ function stub(entry, slugForUrl) {
   <meta property="og:title" content="${esc(entry.title.de)}">
   <meta property="og:description" content="${esc(entry.description.de)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${BASE}/assets/presets/${esc(entry.slug)}.png">
+  <meta property="og:image" content="${BASE}/${esc(entry.ogImage || 'assets/presets/' + entry.slug + '.png')}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="600">
   <meta property="og:image:height" content="600">
@@ -91,7 +92,13 @@ function plan() {
         if (!target) throw new Error(`redirect ${oldSlug} -> ${newSlug}: no such preset`);
         out[`p/${oldSlug}/index.html`] = stub(target, newSlug);
     }
-    return { files: out, manifest: man };
+    // the start page's views (ansichten/manifest.json, website-owned): the same stub, the session file outside studio/ (relative to studio/presets/, see p/preset-loader.js)
+    const views = JSON.parse(fs.readFileSync(path.join(ROOT, 'ansichten', 'manifest.json'), 'utf8')).views;
+    for (const v of views) {
+        if (out[`p/${v.slug}/index.html`]) throw new Error(`view ${v.slug}: the slug is already a preset`);
+        out[`p/${v.slug}/index.html`] = stub({ slug: v.slug, file: '../../ansichten/' + v.file, title: v.title, description: v.description, gallery: { alt: v.alt }, ogImage: 'assets/ansichten/' + v.og }, v.slug);
+    }
+    return { files: out, manifest: man, views };
 }
 module.exports = { plan, stub, BASE };
 
