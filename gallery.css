@@ -12,14 +12,14 @@
 .gallery .icon-btn { box-sizing: border-box; width: var(--g-target); height: var(--g-target); padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; background: transparent; color: #000; border: 1px solid transparent; border-radius: var(--g-radius); cursor: pointer; text-decoration: none; transition: background .2s ease; font: inherit; }
 @media (hover: hover) { .gallery .icon-btn:hover { background: var(--g-hover); } }
 .gallery .icon-btn:focus-visible { outline: 2px solid #000; outline-offset: 0; }
-.gallery .icon-btn[disabled] { opacity: .35; cursor: not-allowed; }
 .gallery .icon-btn.g-open { color: #757575; }
 @media (hover: hover) { .gallery .icon-btn.g-open:hover { color: #000; } }
 
 /* the canvas position: the frame starts 128 px from the top on tablet/desktop (as the Studio canvas) and 8 px under the 60 px bar on the phone (Studio: 8 px under its 40 px header) */
 .gallery { margin: 14px 0 0; color: #000; }
 @media (max-width: 767px) { .gallery { margin-top: -28px; } }
-.g-viewport { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: var(--g-cv); margin-inline: calc((100% - var(--g-cv)) / 2); }
+/* sideways only: without overflow-y the strip is a vertical scroller too (overflow-x: auto makes overflow-y auto), and a swipe moved the image up and down on the iPhone */
+.g-viewport { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; width: var(--g-cv); margin-inline: calc((100% - var(--g-cv)) / 2); }
 .g-viewport::-webkit-scrollbar { display: none; }
 .g-viewport:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
 .g-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; margin: 0; }
@@ -32,7 +32,7 @@
 html:not(.js) .g-viewport { display: block; overflow: visible; width: var(--g-cv); }
 html:not(.js) .g-slide { margin-bottom: 28px; }
 /* with JavaScript: the strip scrolls sideways; the slides' own captions are read by screen readers only, the visible caption and the controls are built by gallery.js */
-.js .g-slide figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+.js .g-slide figcaption { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .g-bar { display: flex; align-items: center; gap: 12px; width: var(--g-cv); margin: 8px calc((100% - var(--g-cv)) / 2) 0; min-height: var(--g-target); }
 .g-text { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.4; color: #555; text-indent: 0; }
 .g-btns { display: flex; flex: none; }

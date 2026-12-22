@@ -1,6 +1,6 @@
 /**
  * tools/test-gallery.cjs (task 171): the gallery of the two start pages. node tools/test-gallery.cjs
- * built = committed, order and texts from ansichten/manifest.json, complete without JavaScript, images (size, shape), the controls' values against the synced Studio, the position pins, links relative.
+ * endless strip (run in a small stand-in DOM), sideways-only swiping, built = committed, order and texts from ansichten/manifest.json, complete without JavaScript, images (size, shape), the controls' values against the synced Studio, the position pins, links relative.
  */
 const fs = require('fs');
 const path = require('path');
@@ -48,6 +48,47 @@ check('the phone caption is centred on the buttons by their size, not by a fixed
 const pins = JSON.parse(read('tools/gallery-position-pins.json'));
 check('position pins: the gallery frame sits exactly where the Studio canvas sits: the same x, y and width on desktop AND on the phone (task 176: the phone bar is 40 px like the Studio header)', J(pins.gallery.desktop) === J(pins.studio.desktop) && J(pins.gallery.phone) === J(pins.studio.phone) && pins.studio.phone.y === 48);
 check('the CSS puts the frame there: .gallery margin-top 14px (desktop) / -28px (phone) under the .content padding (the phone bar is 40 px); text column 560px', /\.gallery \{ margin: 14px 0 0/.test(css) && /\(max-width: 767px\) \{ \.gallery \{ margin-top: -28px/.test(css) && /\.start-page \.content \{ max-width: 560px/.test(css));
+
+console.log('== swiping: sideways only ==');
+check('the strip is no vertical scroller: .g-viewport has overflow-x: auto AND overflow-y: hidden (the image moved up and down on the iPhone)', /\.g-viewport \{[^}]*overflow-x: auto; overflow-y: hidden;/.test(css));
+check('the hidden slide captions sit at top: 0 (at their static place under the image they made the strip 1px taller than itself)', /\.js \.g-slide figcaption \{ position: absolute; top: 0; left: 0;/.test(css));
+check('vertical swipes stay with the page: no touchmove handler, no preventDefault on touch, no touch-action rule; the touch listeners are passive', !/touchmove/.test(js) && !/touch-action/.test(css) && (js.match(/passive: true/g) || []).length === 2);
+
+console.log('== endless strip (gallery.js in a stand-in DOM) ==');
+for (const lang of ['de', 'en']) {
+    const W = 343, of = lang === 'de' ? 'von' : 'of';
+    const el = (extra) => Object.assign({ on: {}, attrs: {}, classList: { add() {} }, addEventListener(k, f) { this.on[k] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, getAttribute(k) { return this.attrs[k]; } }, extra);
+    const slide = i => {
+        const frame = el({}), link = el({}), img = el({}), cap = el({ textContent: gal[i].caption[lang] });
+        const s = el({ i, frame, attrs: { id: 'g' + (i + 1), 'data-href': 'p/' + gal[i].slug + '/' }, querySelector: q => q === '.g-frame' ? frame : q === 'img' ? img : cap, querySelectorAll: () => [frame, link] });
+        s.cloneNode = () => { const c = slide(i); c.clone = true; return c; };
+        return s;
+    };
+    const slides = gal.map((v, i) => slide(i)), strip = slides.slice(), bar = {}, timers = [];
+    const part = q => bar[q] || (bar[q] = el({}));
+    const vp = el({ clientWidth: W, scrollLeft: 0, insertBefore(c) { strip.unshift(c); }, appendChild(c) { strip.push(c); }, scrollTo(o) { this.scrollLeft = o.left; }, after() {} });
+    const g = el({ querySelector: () => vp, querySelectorAll: q => q === '.g-slide' ? slides : [] });
+    const window = el({});
+    vm.runInNewContext(js, { window, document: { documentElement: { lang, classList: { add() {} } }, querySelector: () => g, createElement: () => el({ querySelector: part }) }, setTimeout: f => timers.push(f), clearTimeout: () => { timers.length = 0; } });
+    const rest = () => { vp.on.scroll(); timers.splice(0).forEach(f => f()); };
+    const click = q => { bar[q].on.click(); rest(); };
+    const key = k => { vp.on.keydown({ key: k, preventDefault() {} }); rest(); };
+    const swipe = d => { vp.on.touchstart(); vp.scrollLeft += d * W; vp.on.scroll(); vp.on.touchend(); rest(); };
+    const is = n => vp.scrollLeft === n * W && bar['.g-sr'].textContent === n + ' ' + of + ' 10' && bar['.g-text'].textContent === gal[n - 1].caption[lang] && bar['.g-open'].href === 'p/' + gal[n - 1].slug + '/' && slides.every((s, k) => s.attrs['aria-hidden'] === String(k !== n - 1) && s.frame.tabIndex === (k === n - 1 ? 0 : -1));
+    check(`${lang}: a copy of the last slide before the first and of the first after the last, without id, hidden from screen readers and the tab order`, strip.length === 12 && strip[0].i === 9 && strip[11].i === 0 && [strip[0], strip[11]].every(c => c.clone && !c.attrs.id && c.attrs['aria-hidden'] === 'true' && c.querySelectorAll().every(a => a.tabIndex === -1)) && is(1));
+    click('.g-prev'); const a = is(10); click('.g-next'); const b = is(1);
+    check(`${lang}: arrows: back from the first gives the last, on from the last gives the first ("10 ${of} 10", "1 ${of} 10")`, a && b);
+    key('ArrowLeft'); const c = is(10); key('ArrowRight'); const d = is(1);
+    check(`${lang}: arrow keys wrap the same way`, c && d);
+    swipe(-1); const e = is(10); swipe(1); const f = is(1);
+    check(`${lang}: swiping wraps the same way`, e && f);
+    let round = true; for (let k = 2; k <= 21; k++) { click('.g-next'); round = round && is((k - 1) % 10 + 1); }
+    for (let k = 20; k >= 1; k--) { click('.g-prev'); round = round && is((k - 1) % 10 + 1); }
+    check(`${lang}: two rounds forward and back: strip, count, caption, link and hidden state stay in step`, round);
+    bar['.g-prev'].on.click(); bar['.g-prev'].on.click(); rest();
+    const h = is(9); bar['.g-next'].on.click(); bar['.g-next'].on.click(); rest();
+    check(`${lang}: two presses before the strip has come to rest, across the end`, h && is(1));
+}
 
 console.log('== the sheet the user sees without images or script ==');
 for (const [file, lang] of [['index_d.html', 'de'], ['index.html', 'en']]) {

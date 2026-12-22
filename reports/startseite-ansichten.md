@@ -41,10 +41,31 @@ Headless Chrome, echte Maus-, Tasten- und Touch-Ereignisse, lokaler Server, Suis
 Screenshots: `reports/startseite-ansichten-bilder/` (nicht eingecheckt).
 
 ## Tests
-test-ansichten 51/51, test-gallery 35/35 (vorher 45; die SVG-Prüfungen entfielen), test-presets 227/227, test-start-page, und alle übrigen `tools/test-*.cjs` grün. `build-start --check`, `build-presets --check`: keine Abweichung.
+test-ansichten 51/51, test-gallery 35/35 (Stand vor dem Nachtrag; vorher 45, die SVG-Prüfungen entfielen), test-presets 227/227, test-start-page, und alle übrigen `tools/test-*.cjs` grün. `build-start --check`, `build-presets --check`: keine Abweichung.
 
 ## Offen
 - Echtgerät (Safari/iPhone): Philipp. Nur Chromium geprüft.
 - Nach dem Sync 307b Tests und Browserlauf wiederholen (ändert sich, was das Studio speichert, fragt der Lader bei unberührten Ansichten nach).
 - Schon vorher so: in der Rückfrage-Seite ist der Fließtext eingerückt.
 - `merge/NNN` erst auf Anweisung.
+
+## Nachtrag nach dem Sichttest (Mac und iPhone)
+
+### 1. Schrift auf dem Mac (nur gelesen, nichts geändert)
+- Quelle: `style.css` lädt SuisseIntl von `https://bachmann-paulsen.de/fonts/`; der Server lässt nur bestimmte Referer/Origin zu (Kommentar in `style.css`).
+- Gemessen (curl und headless Chrome): localhost und 127.0.0.1: 200, Schrift lädt. `http://192.168.2.188:8341/`: 403, Schrift lädt nicht (ganze Seite, auch Über). `https://www.die-welt-der-formen.de`: lädt.
+- Folge des lokalen Tests über die Mac-IP, kein Fehler im Repo. Das gilt auch für den iPhone-Test über die IP.
+- Die lokal installierte "Suisse Intl" greift nicht ersatzweise (die Seite nennt "SuisseIntl").
+- Nicht geprüft: Safari und Philipps eigener Browser.
+
+### 2. Senkrechtes Wischen auf dem iPhone
+- Ursache: `gallery.css`, `.g-viewport` hatte nur `overflow-x: auto`, damit wird `overflow-y` ebenfalls `auto`. Die versteckten Unterschriften (`position: absolute` ohne `top`) standen unter dem Bild und machten den Streifen 1 px höher als sich selbst. `gallery.js` hatte keinen Touch-Handler, `touch-action` war nicht gesetzt.
+- Behoben: `overflow-y: hidden`, Unterschriften auf `top: 0`. Senkrechtes Wischen bleibt bei der Seite.
+- Chrome-Emulation ersetzt das iPhone nicht; Prüfung am Gerät durch Philipp.
+
+### 3. Endlos
+- Je eine verborgene Kopie (letztes Bild vor dem ersten, erstes hinter dem letzten); ruht der Streifen auf einer Kopie, springt er zum Original. Pfeile, Pfeiltasten, Enter und Wischen gleich; Zählung und Ansage bleiben "n von 10".
+
+### Prüfung
+- test-gallery 50/50 (neu: Wischen nur waagrecht; Umlauf, gegen eine Nachbildung des DOM), alle übrigen Tests grün.
+- Browserlauf 1100, 768, 375 (DE) und 375 (EN): Umlauf mit Pfeilen, Tasten und Wischen; senkrechtes und schräges Wischen auf dem Bild scrollt die Seite, Bild und Streifen bleiben; alle zehn Ansichten über den Knopf, ohne Rückfrage.

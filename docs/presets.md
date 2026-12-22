@@ -16,6 +16,6 @@ Website part (task 163):
 - Images `assets/ansichten/<slug>.webp` (lossless, 1200 x 1200) and `<slug>.png` (600 x 600, og:image), both under 150 KB, with the licence note in their metadata.
 - A new or changed view: session file, images, manifest entry, `node tools/build-presets.cjs` (p/<slug>/ stubs), `node tools/build-start.cjs` (gallery), a real autosave in `tools/fixtures/ansichten-autosave/`.
 - `p/preset-loader.js`: a view's data-file is `../../ansichten/<slug>.session.json` (relative to studio/presets/); "unchanged" compares against both manifests.
-- `node tools/build-start.cjs` writes the gallery (static HTML, readable without JavaScript, slides under each other) between the markers in `index_d.html` and `index.html`; `--check` compares. `gallery.css` / `gallery.js` (no autoplay, arrows, arrow keys, swipe by scroll-snap) are linked from the two start pages only.
+- `node tools/build-start.cjs` writes the gallery (static HTML, readable without JavaScript, slides under each other) between the markers in `index_d.html` and `index.html`; `--check` compares. `gallery.css` / `gallery.js` (no autoplay; arrows, arrow keys, swipe by scroll-snap, all endless: hidden copies of the last and first slide at the ends, the strip jumps to the original once it rests; sideways only) are linked from the two start pages only.
 - The frame sits where the Studio canvas sits (`tools/gallery-position-pins.json`).
 - Tests: `node tools/test-ansichten.cjs`, `node tools/test-gallery.cjs`, `node tools/test-presets.cjs`, `node tools/test-start-page.cjs`.
