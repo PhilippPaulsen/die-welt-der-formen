@@ -1,6 +1,6 @@
 /* gallery.css (task 171). The start page's gallery: one image in the frame of the Studio canvas (square; 560 px on tablet/desktop, the viewport width minus 2 x 16 px on the phone),
    controls under it in the Studio's icon-button size (36 px, 48 px on a coarse pointer, radius 6 px, hover #f0f0f0), the caption on their left. No shadow, no gradient, no font of its own.
-   Without JavaScript the five slides stand under each other (html:not(.js)); gallery.js adds the strip behaviour, the controls and ONE caption area. Values are checked against studio/style.css
+   Without JavaScript the slides stand under each other (html:not(.js)); gallery.js adds the strip behaviour, the controls and ONE caption area. Values are checked against studio/style.css
    by tools/test-gallery.cjs. Only linked from the two start pages. */
 :root { --g-cv: min(560px, calc(100vw - 32px)); --g-target: 36px; --g-radius: 6px; --g-hover: #f0f0f0; }
 @media (pointer: coarse) { :root { --g-target: 48px; } }

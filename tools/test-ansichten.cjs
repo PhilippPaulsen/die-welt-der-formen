@@ -32,7 +32,7 @@ views.forEach((v, i) => {
     // lossless WebP: RIFF....WEBP, a VP8L chunk (with VP8X in front when metadata is kept); its header holds width-1 and height-1 in 14 bits each
     const at = webp.indexOf('VP8L'), bits = at > 0 ? webp.readUInt32LE(at + 9) : 0;
     const w = (bits & 0x3fff) + 1, h = ((bits >>> 14) & 0x3fff) + 1;
-    check(`${v.slug}: lossless WebP, 1200 x 1200, under 150 KB`, webp.slice(0, 4).toString() === 'RIFF' && at > 0 && webp[at + 8] === 0x2f && w === 1200 && h === 1200 && webp.length < 150 * 1024, `${w}x${h}, ${webp.length} B`);
+    check(`${v.slug}: lossless WebP, 1200 x 1200, under 150 KB, with the licence note`, webp.slice(0, 4).toString() === 'RIFF' && at > 0 && webp[at + 8] === 0x2f && w === 1200 && h === 1200 && webp.length < 150 * 1024 && webp.includes('Credit welcome'), `${w}x${h}, ${webp.length} B`);
     check(`${v.slug}: PNG 600 x 600 for link previews, under 150 KB, with the licence note`, png.slice(0, 8).toString('hex') === '89504e470d0a1a0a' && png.readUInt32BE(16) === 600 && png.readUInt32BE(20) === 600 && png.length < 150 * 1024 && png.includes('Credit welcome'), png.length + ' B');
 });
 console.log(`\n${checks - failures}/${checks} checks passed`);
