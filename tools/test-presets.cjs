@@ -16,14 +16,15 @@ const { plan } = require('./build-presets.cjs');
 // the repo's package.json says type: module, so a .js file would be read as ESM: the loader (a browser script that exports for tests when `module` exists) is run in a vm instead
 const L = (() => { const m = { exports: {} }; vm.runInNewContext(read('p/preset-loader.js'), { module: m, URL, console }); return m.exports; })();
 
-const { files: expected, manifest: man } = plan();
+const { files: expected, manifest: man, views } = plan();
+const viewSlugs = views.map(v => v.slug);
 const slugs = man.presets.map(p => p.slug), olds = Object.keys(man.redirects || {});
 
 console.log('== 6 stubs ==');
 check('the manifest is the synced one: 7 listed, 3 reserve', man.presets.filter(p => p.listed).length === 7 && man.presets.length === 10);
 check('every slug and every old slug has p/<slug>/index.html', slugs.concat(olds).every(s => fs.existsSync(path.join(ROOT, 'p', s, 'index.html'))), slugs.length + ' + ' + olds.length);
 check('the committed stubs are exactly what tools/build-presets.cjs builds', Object.entries(expected).every(([rel, t]) => fs.existsSync(path.join(ROOT, rel)) && read(rel) === t));
-check('no stub without a manifest entry', fs.readdirSync(path.join(ROOT, 'p')).filter(d => fs.statSync(path.join(ROOT, 'p', d)).isDirectory()).every(d => slugs.includes(d) || olds.includes(d)));
+check('no stub without a manifest entry', fs.readdirSync(path.join(ROOT, 'p')).filter(d => fs.statSync(path.join(ROOT, 'p', d)).isDirectory()).every(d => slugs.includes(d) || olds.includes(d) || viewSlugs.includes(d)));
 for (const p of man.presets) {
     const h = read(`p/${p.slug}/index.html`);
     check(`${p.slug}: noindex, title, description, canonical, og:title/description/url/type`, /<meta name="robots" content="noindex">/.test(h) && /<title>[^<]+<\/title>/.test(h) && /<meta name="description" content="[^"]+">/.test(h) && h.includes(`<link rel="canonical" href="https://www.die-welt-der-formen.de/p/${p.slug}/">`) && ['og:title', 'og:description', 'og:url', 'og:type'].every(k => h.includes(`property="${k}"`)));
@@ -60,7 +61,7 @@ console.log('== 8 contract with the Studio ==');
 const sb = { console, URL, Date };
 vm.createContext(sb);
 Object.assign(sb, { sqrt: Math.sqrt, abs: Math.abs, cos: Math.cos, sin: Math.sin, atan2: Math.atan2, radians: d => d * Math.PI / 180, dist: (a, b, c, d) => Math.hypot(c - a, d - b) });
-vm.runInContext(read('studio/core/forms.js') + '\n' + read('studio/core/session.js') + '\n' + read('studio/core/session-store.js'), sb);   // forms.js: the grid specs session.js checks settings.grid against
+vm.runInContext(read('studio/core/forms.js') + '\n' + read('studio/core/color.js') + '\n' + read('studio/core/session.js') + '\n' + read('studio/core/session-store.js'), sb);   // forms.js: the grid specs session.js checks settings.grid against; color.js: the palette rules of the views
 const BASE = 'https://www.die-welt-der-formen.de/studio/';
 function fakeStorage(init, o) {
     o = o || {};
@@ -72,12 +73,13 @@ function harness(storage, o) {
     const log = { status: [], ask: 0, fail: [], go: [] };
     let choose = null;
     const ui = { status: k => log.status.push(k), ask: (keep, open) => { log.ask++; choose = { keep, open }; }, fail: (k, keepAsk) => log.fail.push(k), go: u => log.go.push(u) };
-    const loader = L.createLoader({ storage, base: BASE, slug: o.slug || 'quadrat-linien', file: (o.slug || 'quadrat-linien') + '.session.json', now: () => 1234567890, lang: o.lang || null, mode: o.mode || null, ui,
-        fetchText: u => {   // the synced copy of studio/presets/: the manifest and the session files, by URL
+    const loader = L.createLoader({ storage, base: BASE, slug: o.slug || 'quadrat-linien', file: o.file || (o.slug || 'quadrat-linien') + '.session.json', now: () => 1234567890, lang: o.lang || null, mode: o.mode || null, ui,
+        fetchText: u => {   // the synced copy of studio/presets/ and the website's ansichten/: the manifests and the session files, by URL (resolved as fetch() does)
             if (o.fetchFails) return Promise.reject(new Error('404'));
-            if (/manifest\.json$/.test(u)) return o.manifestFails ? Promise.reject(new Error('404')) : Promise.resolve(read('studio/presets/manifest.json'));
-            if (o.text && u.endsWith((o.slug || 'quadrat-linien') + '.session.json')) return Promise.resolve(o.text);
-            const f = path.join(ROOT, 'studio', 'presets', u.split('/').pop());
+            const p = new URL(u).pathname.slice(1);
+            if (/manifest\.json$/.test(p)) return o.manifestFails ? Promise.reject(new Error('404')) : Promise.resolve(read(p));
+            if (o.text && p.endsWith((o.slug || 'quadrat-linien') + '.session.json')) return Promise.resolve(o.text);
+            const f = path.join(ROOT, p);
             return fs.existsSync(f) ? Promise.resolve(fs.readFileSync(f, 'utf8')) : Promise.reject(new Error('404'));
         } });
     return { log, start: () => loader.start(), choose: () => choose };
@@ -207,6 +209,26 @@ const env = (href, snap, at) => JSON.stringify({ v: 1, href, at: at || 1, snapsh
     check('essence: key order and savedAt do not matter, a different value does', L.essence('{"savedAt":1,"a":1,"b":{"c":2}}') === L.essence('{"b":{"c":2},"a":1,"savedAt":9}') && L.essence('{"a":1}') !== L.essence('{"a":2}') && L.essence('{not json') === null);
 
     check('every text the loader shows exists in German and English', Object.keys(L.TEXT.de).sort().join() === Object.keys(L.TEXT.en).sort().join() && Object.values(L.TEXT.de).every(Boolean) && Object.values(L.TEXT.en).every(Boolean));
+    console.log('== 11 the start page views (ansichten/) ==');
+    {
+        const VF = path.join(ROOT, 'tools', 'fixtures', 'ansichten-autosave');
+        const vf = views.map(v => ({ slug: v.slug, text: fs.readFileSync(path.join(VF, v.slug + '.autosave.json'), 'utf8') }));
+        const open = async (stored, slug) => { const st = fakeStorage(stored === null ? {} : { 'wof:session': stored }), h = harness(st, viewSlugs.includes(slug) ? { slug, file: '../../ansichten/' + slug + '.session.json' } : { slug }); await h.start(); return { st, h }; };
+        for (const [i, v] of views.entries()) {
+            const file = read('ansichten/' + v.file), next = views[(i + 1) % views.length].slug;
+            const first = await open(null, v.slug);
+            const url = first.h.log.go[0];
+            const r = sb.loadSessionForStartup({ storage: first.st, perf: { getEntriesByType: () => [{ type: 'navigate' }] }, currentHref: url || '', allowed: true });
+            const parsed = r.action === 'restore' ? sb.parseSession(r.text) : { ok: false };
+            check(`${v.slug}: the view opens: the stored text is the view's file byte for byte, the Studio decides "restore" and parses it`, r.action === 'restore' && parsed.ok && JSON.parse(first.st.getItem('wof:session')).snapshot === file, parsed.ok ? '' : parsed.code + ' ' + parsed.detail);
+            const same = await open(vf[i].text, v.slug), other = await open(vf[i].text, next), preset = await open(vf[i].text, 'quadrat-linien');
+            check(`${v.slug}: the real autosave of the untouched view: the same view, the next view and a preset open WITHOUT a question, no backup`, [same, other, preset].every(x => x.h.log.ask === 0 && x.h.log.go.length === 1 && x.st.getItem(L.BACKUP_KEY) === null));
+            const e = JSON.parse(vf[i].text), sn = JSON.parse(e.snapshot); sn.settings.lineColor = '#ff0000'; e.snapshot = JSON.stringify(sn);
+            const edited = await open(JSON.stringify(e), next);
+            check(`${v.slug}: the view edited -> the question, nothing written`, edited.h.log.ask === 1 && edited.h.log.go.length === 0 && edited.st.getItem('wof:session') === JSON.stringify(e));
+        }
+        check('the old preset links still have their stubs', man.presets.every(p => fs.existsSync(path.join(ROOT, 'p', p.slug, 'index.html'))));
+    }
     console.log(`\n${checks - failures}/${checks} checks passed`);
     process.exit(failures ? 1 : 0);
 })();
