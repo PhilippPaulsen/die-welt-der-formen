@@ -2,10 +2,10 @@
  * ui-open-file.js - task 283 (P3d-2): open a session from a PNG (the writer is export-meta.js, the reader ui-session-open.js, plan 268). Surface only: it reads no p5 object and writes no global itself.
  * Every global it touches goes through the public functions of core/session*.js: collectSessionState, buildSessionSnapshot, serializeSession, parseSession, planSessionRestore, applySessionSnapshot.
  *
- * THREE ENTRANCES, ONE FUNCTION (openFile): the "Öffnen" button of the rail "Mehr" (#btn-open-session with the hidden #open-session-input, Erweitert only: data-level="advanced"),
+ * THREE ENTRANCES, ONE FUNCTION (openFile): the button "Datei wählen" of the Öffnen dialog (task 329: #btn-open in the rail, Form tab, both views, opens #open-overlay; the hidden #open-session-input lives in it),
  * a drop anywhere on the document (only when dataTransfer.types holds "Files"; always preventDefault, or the browser would replace the page by the picture; the hint is the class
  * .open-drop-target on #canvas-container alone) and a paste on the document (only when clipboardData.files holds a PNG, the target is no field and no dialog is open; text: task 295, below). Drop and paste work
- * in both modes; only the button is Erweitert. One load at a time (busy), also while the question is open.
+ * in both modes; the button of the rail is in both views too (task 329). One load at a time (busy), also while the question is open.
  *
  * ORDER (nothing about the work changes before the last step; every failure is a message and the end):
  *   size (file.size) -> bytes -> sessionOpenRead -> planSessionRestore -> the old state as TEXT (undo) -> the question (timelineConfirm, always) -> on "Laden": the download dialog closes, the
@@ -17,6 +17,9 @@
  * produced (compared as session text with uiMode, name and savedAt left out) a second question asks first. No keyboard shortcut (Strg/Cmd+Z means #btn-undo, the last line).
  * Messages: keys open.* of ui-i18n.js, kind "error", textContent only (UI.notify), never the file name, never a detail of the file; the details go to console.warn.
  * window.sessionOpenFile = { open(file), undo(), canUndo(), busy() } is the seam of the tests and of the browser check.
+ *
+ * Task 329: the Öffnen dialog also takes a FORM NAME in its field (Enter or "Laden"): the same gate and the same texts as a pasted name (pasteFormCandidate -> pasteForm); a text without the form head is
+ * form.err.syntax; a failure is a line in the dialog (role=alert) and the notice, a success closes the dialog. The button "Paste Pattern" is gone from index.html (its handler in sketch.js stays, unused: select() finds nothing).
  *
  * Task 295 (P3e-1): the SAME paste listener also takes a FORM NAME (core/signature.js, the file form "3q1_4s_21a_32g") as text and puts it on a NEW LAYER (plan 294).
  * GATE (pasteFormCandidate): trim, at most 512 characters, at most ONE ending .png / .json / .svg cut off, then the head /^([1-9]\d{0,2})([dqs])([12])_([346])([sr])_/; a text that does not pass is ignored
@@ -160,6 +163,7 @@
     async function openFile(file, from) {
         if (busy || otherQuestionOpen()) { UI.notify(t('open.busy'), { kind: 'info' }); return { ok: false, code: 'busy' }; }
         busy = true;
+        closeOpenDialog();   // task 329: a drop or a paste while the Öffnen dialog is open: the dialog goes, the question comes
         const origin = from || document.activeElement;
         let waiting = false;
         try {
@@ -274,28 +278,47 @@
             if (typeof updatePatternNameStatus === 'function') updatePatternNameStatus();
         } catch (e) { formWarn('the views could not be synchronised: ' + (e && e.message)); }
     }
+    // task 306: the pattern of a form name, shared by the paste and the link ?form=. cand = the result of pasteFormCandidate. -> { ok: true, pattern, display } | { ok: false, code, detail }; no notice, no layer
+    function buildFormPattern(cand) {
+        const bad = function (code, detail) { return { ok: false, code: code, detail: detail }; };
+        if (!(typeof validateGridSpec === 'function' && typeof sigParseFile === 'function' && typeof parseTransportV2 === 'function' && typeof mainGroupSpec === 'function')) return bad('error', 'the form files are not loaded');
+        // the studio limit FIRST: the parser of the core has no ceiling of its own (order 99 would not come back)
+        const gate = validateGridSpec({ shape: cand.shape, ordnung: cand.order, lage: cand.lage }, { enforceMax: true });
+        if (!gate.ok) return bad('tooBig', gate.error);
+        if (mainGroupSpec(cand.shape).name !== cand.group) return bad('group', 'the group does not belong to the net');
+        const r = sigParseFile(cand.name);
+        if (!r.ok) return bad(reasonCode(r.reason), r.reason);
+        let pattern;
+        if (r.kind === 'rotation') {
+            // task 296 (P3e-2): a pure rotation form. The pairs are the ones of sigParseFile (the handedness is in them); the transport path would give a representative of the wrong hand in some cases
+            if (!Array.isArray(r.connections) || r.connections.length === 0) return bad('error', 'a rotation form without pairs');
+            pattern = { v2: true, shape: r.grid.shape, spec: { shape: r.grid.shape, ordnung: r.grid.ordnung, lage: r.grid.lage }, order: typeof toLegacy === 'function' ? toLegacy(r.grid) : r.grid.ordnung, symmetryMode: 'rotation6', group: mainGroupSpec(r.grid.shape).name, connections: r.connections.map(function (c) { return [c[0], c[1]]; }) };
+        } else if (r.kind === 'main') {
+            const tp = parseTransportV2({ shape: r.grid.shape, ordnung: r.grid.ordnung, lage: r.grid.lage, group: mainGroupSpec(r.grid.shape).name, lines: r.form.tokens });
+            if (!tp.ok) return bad(/^lines must be/.test(tp.detail || '') ? 'tooMany' : 'error', tp.detail);
+            pattern = tp.pattern;
+        } else return bad('error', 'kind ' + r.kind);
+        return { ok: true, pattern: pattern, display: r.form.display };
+    }
+    // task 306: the link ?form=<name> (sketch.js parseCatalogUrlParams): a pattern for the base, or null (a warning in the console only)
+    function formUrlPattern(name) {
+        try {
+            const cand = pasteFormCandidate(name);
+            if (!cand) { formWarn('link: not a form name'); return null; }
+            const b = buildFormPattern(cand);
+            if (!b.ok) { formWarn('link: ' + b.code + (b.detail ? ': ' + String(b.detail).slice(0, 200) : '')); return null; }
+            return b.pattern;
+        } catch (e) { formWarn('link: ' + (e && e.message)); return null; }
+    }
     // cand = the result of pasteFormCandidate. -> { ok, code }
     function pasteForm(cand) {
         if (busy || otherQuestionOpen()) { UI.notify(t('form.busy'), { kind: 'info' }); return { ok: false, code: 'busy' }; }
         const origin = document.activeElement;
         try {
             if (!formCoreReady()) return formFail('error', 'the form files are not loaded');
-            // the studio limit FIRST: the parser of the core has no ceiling of its own (order 99 would not come back)
-            const gate = validateGridSpec({ shape: cand.shape, ordnung: cand.order, lage: cand.lage }, { enforceMax: true });
-            if (!gate.ok) return formFail('tooBig', gate.error);
-            if (mainGroupSpec(cand.shape).name !== cand.group) return formFail('group', 'the group does not belong to the net');
-            const r = sigParseFile(cand.name);
-            if (!r.ok) return formFail(reasonCode(r.reason), r.reason);
-            let pattern;
-            if (r.kind === 'rotation') {
-                // task 296 (P3e-2): a pure rotation form. The pairs are the ones of sigParseFile (the handedness is in them); the transport path would give a representative of the wrong hand in some cases
-                if (!Array.isArray(r.connections) || r.connections.length === 0) return formFail('error', 'a rotation form without pairs');
-                pattern = { v2: true, shape: r.grid.shape, spec: { shape: r.grid.shape, ordnung: r.grid.ordnung, lage: r.grid.lage }, order: typeof toLegacy === 'function' ? toLegacy(r.grid) : r.grid.ordnung, symmetryMode: 'rotation6', group: mainGroupSpec(r.grid.shape).name, connections: r.connections.map(function (c) { return [c[0], c[1]]; }) };
-            } else if (r.kind === 'main') {
-                const tp = parseTransportV2({ shape: r.grid.shape, ordnung: r.grid.ordnung, lage: r.grid.lage, group: mainGroupSpec(r.grid.shape).name, lines: r.form.tokens });
-                if (!tp.ok) return formFail(/^lines must be/.test(tp.detail || '') ? 'tooMany' : 'error', tp.detail);
-                pattern = tp.pattern;
-            } else return formFail('error', 'kind ' + r.kind);
+            const built = buildFormPattern(cand);
+            if (!built.ok) return formFail(built.code, built.detail);
+            const pattern = built.pattern;
             const before = additionalLayers.length;
             const done = applyCatalogPatternToNewLayer(pattern);
             const layer = done && additionalLayers.length === before + 1 ? additionalLayers[additionalLayers.length - 1] : null;
@@ -303,7 +326,7 @@
             focusBack(origin);
             if (!layer) return formFail('error', 'the layer could not be built');
             const simple = typeof uiMode !== 'undefined' && uiMode === 'simple';
-            pasteStore = { layer: layer, print: layerPrint(layer), text: t(simple ? 'form.done.simple' : 'form.done', { name: r.form.display }) };
+            pasteStore = { layer: layer, print: layerPrint(layer), text: t(simple ? 'form.done.simple' : 'form.done', { name: built.display }) };
             offerUndo();
             return { ok: true, code: 'done' };
         } catch (e) {
@@ -352,16 +375,75 @@
     }
 
     // ---- the entrances ---------------------------------------------------------------------------------------------------------------------------
-    const btn = document.getElementById('btn-open-session');
-    if (btn && input) {
-        btn.addEventListener('click', function () {
+    // ---- task 329: the Öffnen dialog (index.html #open-overlay), opened by the rail button #btn-open (Form tab, both views) -----------------------------------------------
+    // "Datei wählen" (the hidden #open-session-input, then openFile: the whole state) and a form name field (pasteFormCandidate -> pasteForm: one new layer, the same gate and the same
+    // texts form.err.* as a pasted name). UI.dialog (ui.js) gives the focus in, Escape (a click on Cancel), the Tab trap and the focus back to the button; a press on the backdrop closes too.
+    // The field is a focus stop through tabindex="0". On a coarse pointer the field takes no focus on opening (the keyboard would cover "Datei wählen"). A failure stays in the dialog as a
+    // line (role="alert") AND as the notice pasteForm shows; a success closes the dialog.
+    const btn = document.getElementById('btn-open');
+    const overlay = document.getElementById('open-overlay');
+    const fileBtn = document.getElementById('open-dialog-file');
+    const nameInput = document.getElementById('open-dialog-name');
+    const goBtn = document.getElementById('open-dialog-go');
+    const errEl = document.getElementById('open-dialog-error');
+    const cancelBtn = document.getElementById('open-dialog-cancel');
+    function dialogIsOpen() { return !!(overlay && overlay.classList && !overlay.classList.contains('hidden')); }
+    // on the phone the rail button lives in the closed "Mehr" sheet: UI.dialog's focus back to it finds nothing, so the Mehr button takes the focus (as ui-rail.js does for the other sheet buttons)
+    function closeOpenDialog() {
+        if (!dialogIsOpen()) return;
+        overlay.classList.add('hidden');
+        Promise.resolve().then(function () {
+            const more = document.getElementById('btn-more-rail');
+            if (btn && btn.offsetParent === null && more && more.offsetParent !== null && (document.activeElement === document.body || !document.activeElement)) focusBack(more);
+        });
+    }
+    function showError(text) { if (errEl) errEl.textContent = text || ''; }
+    function syncGo() { if (goBtn && nameInput) goBtn.setAttribute('aria-disabled', String(nameInput.value.trim().length === 0)); }
+    function coarsePointer() { try { return !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } }
+    function errorText(code) { return code === 'busy' ? t('form.busy') : t(FORM_ERR[code] || FORM_ERR.error); }
+    function openDialog() {
+        if (!overlay || !nameInput) return;
+        if (busy || otherQuestionOpen()) { UI.notify(t('open.busy'), { kind: 'info' }); return; }
+        nameInput.value = ''; showError(''); syncGo();
+        overlay.classList.remove('hidden');
+        // UI.dialog's observer puts the focus on the first control after this; on a fine pointer the person pastes or types a name next, so the field takes it afterwards
+        // On the phone the click that opens it also closes the "Mehr" sheet, whose close gives the focus to the Mehr button AFTER UI.dialog's: so the dialog takes it back (the file button on a coarse pointer)
+        setTimeout(function () {
+            if (!dialogIsOpen()) return;
+            if (!coarsePointer()) { if (typeof nameInput.focus === 'function') nameInput.focus(); }
+            else if (typeof overlay.contains === 'function' && !overlay.contains(document.activeElement) && fileBtn && typeof fileBtn.focus === 'function') fileBtn.focus();
+        }, 0);
+    }
+    function submitName() {
+        if (!nameInput) return { ok: false, code: 'empty' };
+        const text = nameInput.value.trim();
+        if (text.length === 0) return { ok: false, code: 'empty' };
+        const cand = pasteFormCandidate(text);
+        if (!cand) { showError(t(FORM_ERR.syntax)); return { ok: false, code: 'syntax' }; }   // "no form name": form.err.syntax
+        const r = pasteForm(cand);
+        if (r.ok) { showError(''); closeOpenDialog(); } else showError(errorText(r.code));
+        return r;
+    }
+    if (btn && overlay) {
+        if (typeof UI.dialog === 'function' && cancelBtn) UI.dialog(overlay, btn, cancelBtn);
+        btn.addEventListener('click', openDialog);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeOpenDialog);
+        overlay.addEventListener('click', function (e) { if (e.target === overlay) closeOpenDialog(); });
+        if (fileBtn && input) fileBtn.addEventListener('click', function () {
             if (busy) { UI.notify(t('open.busy'), { kind: 'info' }); return; }
             input.value = '';
-            input.click();
+            input.click();   // the dialog stays open until a file is chosen: a cancelled file dialog leaves it as it was
         });
+        if (nameInput) {
+            nameInput.addEventListener('input', function () { showError(''); syncGo(); });
+            nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submitName(); } });
+        }
+        if (goBtn) goBtn.addEventListener('click', submitName);
+    }
+    if (input) {
         input.addEventListener('change', function () {
             const f = input.files && input.files[0];
-            if (f) openFile(f, btn);
+            if (f) { closeOpenDialog(); openFile(f, btn || undefined); }
         });
     }
     function hasFiles(dt) {
@@ -424,6 +506,7 @@
         try { return validateGridSpec({ shape: m[2] === 'd' ? 'triangle' : m[2] === 'q' ? 'square' : 'hex', ordnung: +m[1], lage: +m[3] }, { enforceMax: true }).ok === true; } catch (e) { return false; }
     }
     root.formGate = formGate;
+    root.formUrlPattern = formUrlPattern;
     root.formPaste = { tryText: function (text) { const c = pasteFormCandidate(text); if (!c) return false; pasteForm(c); return true; }, paste: function (text) { const c = pasteFormCandidate(text); return c ? pasteForm(c) : { ok: false, code: 'ignored' }; }, undo: undoPaste, canUndo: function () { return !!pasteStore; }, candidate: pasteFormCandidate };
     root.sessionOpenFile = { open: openFile, undo: undo, canUndo: function () { return !!undoStore; }, busy: function () { return busy; } };
 })(typeof window !== 'undefined' ? window : globalThis);

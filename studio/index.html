@@ -8,7 +8,7 @@
   <!-- Typeface, tokens, body font stack and .control-group live in
        style.css (UI rework Phase 0); do not redeclare them below. -->
   <link rel="preload" href="https://bachmann-paulsen.de/fonts/suisseintl-book.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20270205tor">
+  <link rel="stylesheet" href="style.css?v=20270208lnk">
   <!-- Cache-busting for the ES-module graph behind core/farborgel-selection.mjs (below). The <script src> tags in
        this file carry ?v= by hand-bump (CLAUDE.md), but a module's own `import ... from './x.mjs'` cannot: this
        import map is the one place that gives every module in that graph the same ?v= as everything else (bump it
@@ -19,11 +19,11 @@
   <script type="importmap">
     {
     "imports": {
-      "./color-harmony/ui/composition.mjs": "./color-harmony/ui/composition.mjs?v=20270205tor",
-      "./color-harmony/ui/HarmonySelection.mjs": "./color-harmony/ui/HarmonySelection.mjs?v=20270205tor",
-      "./color-harmony/ui/DisplayCalibration.mjs": "./color-harmony/ui/DisplayCalibration.mjs?v=20270205tor",
-      "./color-harmony/ui/FullColorCalibration.mjs": "./color-harmony/ui/FullColorCalibration.mjs?v=20270205tor",
-      "./core/farborgel-engine.mjs": "./core/farborgel-engine.mjs?v=20270205tor"
+      "./color-harmony/ui/composition.mjs": "./color-harmony/ui/composition.mjs?v=20270208lnk",
+      "./color-harmony/ui/HarmonySelection.mjs": "./color-harmony/ui/HarmonySelection.mjs?v=20270208lnk",
+      "./color-harmony/ui/DisplayCalibration.mjs": "./color-harmony/ui/DisplayCalibration.mjs?v=20270208lnk",
+      "./color-harmony/ui/FullColorCalibration.mjs": "./color-harmony/ui/FullColorCalibration.mjs?v=20270208lnk",
+      "./core/farborgel-engine.mjs": "./core/farborgel-engine.mjs?v=20270208lnk"
     }
     }
   </script>
@@ -496,7 +496,7 @@
       <div id="nav-node-stepper" class="stepper" role="group" aria-label="Ordnung" data-i18n="node.group">
         <svg class="ico stepper-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="18" cy="18" r="1.5"/></g></svg>
         <!-- max 12 = the lage-1 ceiling of every shape; sketch.js sets it per shape and lage - core/forms.js NODE_COUNT_MAX -->
-        <input type="number" id="node-count-input" min="1" max="12" value="2" inputmode="none" aria-label="Ordnung" data-i18n="node.input">
+        <input type="number" id="node-count-input" min="1" max="12" value="4" inputmode="none" aria-label="Ordnung" data-i18n="node.input">
         <div class="stepper-chevrons">
           <button class="stepper-btn" type="button" data-dir="1" title="Ordnung höher" aria-label="Ordnung höher" data-i18n="node.more"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15"/></svg></button>
           <button class="stepper-btn" type="button" data-dir="-1" title="Ordnung niedriger" aria-label="Ordnung niedriger" data-i18n="node.less"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg></button>
@@ -583,6 +583,9 @@
         <button id="btn-harmony-s" class="icon-btn" type="button" title="Schatten (Schattenreihe)" aria-label="Schatten (Schattenreihe)" data-i18n-label="index.schatten-schattenreihe">S</button>
         <button id="btn-harmony-v" class="icon-btn" type="button" title="Wert (Wertgleich)" aria-label="Wert (Wertgleich)" data-i18n-label="index.wert-wertgleich">V</button>
       </div>
+      <!-- Task 327: one switch for both families (not part of either cluster), the letter L after its own divider (like B, W, S, V): the harmony colors take the lightness of the anchor. Only for 2, 3, 4 and V; locked with a reason otherwise. NOT "Wertgleich" (V). -->
+      <span class="nav-divider nav-divider-c" aria-hidden="true"></span>
+      <button id="btn-lightness-match" class="icon-btn" type="button" aria-pressed="false" title="Gleiche Helligkeit: die Harmoniefarben nehmen die Helligkeit des Ankers an. Helle Anker machen sie blass. Nicht Wertgleich (V)." aria-label="Gleiche Helligkeit: die Harmoniefarben nehmen die Helligkeit des Ankers an. Helle Anker machen sie blass. Nicht Wertgleich (V)." data-i18n-label="index.helligkeitsgleich">L</button>
       <span class="nav-divider nav-divider-b" aria-hidden="true"></span>
       <div class="stepper" id="farbe-anchor-hue-stepper" role="group" aria-label="Anker Farbton" data-i18n-label="index.anker-farbton">
         <svg class="ico stepper-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /></svg>
@@ -812,10 +815,10 @@
           <a id="btn-farborgel" class="icon-btn rail-farbe-only" href="color-harmony/ui/index.html" target="_blank" rel="noopener" title="Farborgel (öffnet in neuem Tab)" aria-label="Farborgel (öffnet in neuem Tab)" data-i18n="rail.farborgel" data-level="advanced">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><g fill="currentColor" stroke="none"><circle cx="12" cy="3" r="2.6" /><circle cx="19.8" cy="16.5" r="2.6" /><circle cx="4.2" cy="16.5" r="2.6" /></g></svg>
           </a>
-          <button id="btn-paste-pattern" class="icon-btn rail-form-only" type="button" title="Paste Pattern or form name (as a new layer)" aria-label="Paste Pattern or form name (as a new layer)" data-i18n="rail.paste" data-level="advanced">
+          <!-- Task 329: Öffnen replaces Paste Pattern and the "Mehr" button of the session load: ONE dialog (#open-overlay, ui-open-file.js) with the file choice and a form name field. Form tab only (.rail-form-only), in both views (no data-level). -->
+          <button id="btn-open" class="icon-btn rail-form-only" type="button" title="Öffnen" aria-label="Öffnen" data-i18n="rail.open">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" />
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
             </svg>
           </button>
         </div>
@@ -1517,6 +1520,28 @@
     </div>
   </div>
 
+  <!-- Task 329: Öffnen. "Datei wählen" first (the whole state from a saved PNG: the hidden #open-session-input, ui-open-file.js), then the form name field (one new layer; the same
+       gate and error texts as a pasted name). Cancel is visible, Escape and a press on the backdrop close (ui-open-file.js); UI.dialog gives focus, the Tab trap and the focus back.
+       The field has tabindex="0" so that UI.dialog counts it as a focus stop. The error line is role="alert". -->
+  <div id="open-overlay" class="dialog-overlay hidden">
+    <div class="dialog-content open-dialog">
+      <p><strong data-i18n="open.dialog.title">Öffnen</strong></p>
+      <button id="open-dialog-file" class="open-file-btn" type="button" aria-describedby="open-dialog-file-hint" data-i18n="open.dialog.file">Datei wählen</button>
+      <input id="open-session-input" type="file" accept="image/png" hidden tabindex="-1" aria-hidden="true">
+      <p id="open-dialog-file-hint" class="open-hint" data-i18n="open.dialog.file.hint">Datei: öffnet ein gespeichertes Bild mit dem ganzen Zustand. Die aktuelle Arbeit wird ersetzt. Auf dem iPad: aus der Dateien-App, nicht aus Fotos.</p>
+      <div class="open-name-row">
+        <label for="open-dialog-name" data-i18n="open.dialog.name.label">Formname</label>
+        <input type="text" id="open-dialog-name" tabindex="0" maxlength="512" enterkeyhint="go" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="open-dialog-name-hint open-dialog-error">
+        <button id="open-dialog-go" type="button" aria-disabled="true" data-i18n="open.confirm.go">Laden</button>
+        <p id="open-dialog-name-hint" class="open-hint" data-i18n="open.dialog.name.hint">Name: holt eine Form aus dem Register als neue Ebene. Alles andere bleibt.</p>
+        <p id="open-dialog-error" class="open-error" role="alert"></p>
+      </div>
+      <div class="restart-actions">
+        <button id="open-dialog-cancel" type="button" data-i18n="restart.cancel">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
   <div id="restart-overlay" class="dialog-overlay hidden">
     <div class="dialog-content">
       <p><strong data-i18n="restart.title">Neu anfangen?</strong></p>
@@ -1743,13 +1768,7 @@
       <span class="more-sep" aria-hidden="true"></span>
       <!-- Phase 3 autosave (P2): forget this tab's saved session and start blank - asks first (#restart-overlay, below). Icon only (a file with a plus: a new page); the name is
            the aria-label. Not on the Farbe tab: the whole rail "Mehr" is hidden there (style.css) - switch to Form or Netz. -->
-      <!-- Task 283 (P3d-2): open a session from a PNG (ui-open-file.js). Icon only, the name is the aria-label; Erweitert only (drop and paste work in both modes). The file input is hidden, the button opens it. -->
-      <button id="btn-open-session" class="icon-btn" type="button" title="Sitzung aus Bild öffnen" aria-label="Sitzung aus Bild öffnen" data-i18n="open.button" data-level="advanced">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        </svg>
-      </button>
-      <input id="open-session-input" type="file" accept="image/png" hidden tabindex="-1" aria-hidden="true">
+      <!-- Task 283 (P3d-2) / task 329: the session load moved out of "Mehr" into the Öffnen dialog (#open-overlay) of the rail button #btn-open. -->
       <button id="btn-restart" class="icon-btn" type="button" title="Neu anfangen" aria-label="Neu anfangen" data-i18n="restart.open" data-level="advanced">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -1813,67 +1832,69 @@
        and the reasons of disabled controls, the stepper limits, ... all arrive here; nothing moves the layout. -->
   <div id="ui-notices" class="notices" role="status" aria-live="polite"></div>
 
-  <script src="vendor/p5-1.9.0.js?v=20270205tor"></script>
-  <script src="core/forms.js?v=20270205tor"></script>
-  <script src="core/state.js?v=20270205tor"></script>
-  <script src="core/symmetry.js?v=20270205tor"></script>
-  <script src="core/curves.js?v=20270205tor"></script>
-  <script src="core/netwarp.js?v=20270205tor"></script>
-  <script src="core/tiling.js?v=20270205tor"></script>
-  <script src="core/faces.js?v=20270205tor"></script>
-  <script src="core/orbits.js?v=20270205tor"></script>
-  <script src="core/glossary.js?v=20270205tor"></script>
-  <script src="core/catalog.js?v=20270205tor"></script>
-  <script src="core/signature.js?v=20270205tor"></script>
-  <script src="core/color.js?v=20270205tor"></script>
-  <script src="core/facecolor.js?v=20270205tor"></script>
-  <script src="core/farborgel-bridge.js?v=20270205tor"></script>
-  <script src="core/export.js?v=20270205tor"></script>
-  <script src="core/anim-export.js?v=20270205tor"></script>
-  <script src="core/symmetry-toggles.js?v=20270205tor"></script>
-  <script src="core/spatial-morph.js?v=20270205tor"></script>
-  <script src="core/spatial-morph-render.js?v=20270205tor"></script>
-  <script src="core/truchet.js?v=20270205tor"></script>
-  <script src="core/session.js?v=20270205tor"></script>
-  <script src="core/session-apply.js?v=20270205tor"></script>
-  <script src="core/session-store.js?v=20270205tor"></script>
-  <script src="core/session-writer.js?v=20270205tor"></script>
-  <script src="ui-session-open.js?v=20270205tor"></script>
-  <script src="core/pointer-tap.js?v=20270205tor"></script>
-  <script src="core/pick-node.js?v=20270205tor"></script>
-  <script src="sketch.js?v=20270205tor"></script>
-  <script src="nav.js?v=20270205tor"></script>
-  <script src="ui-i18n.js?v=20270205tor"></script>
-  <script src="ui.js?v=20270205tor"></script>
-  <script src="ui-mode.js?v=20270205tor"></script>
-  <script src="ui-form.js?v=20270205tor"></script>
-  <script src="ui-layer.js?v=20270205tor"></script>
-  <script src="ui-timeline.js?v=20270205tor"></script>
-  <script src="ui-layers.js?v=20270205tor"></script>
-  <script src="ui-open-file.js?v=20270205tor"></script>
-  <script src="ui-morph.js?v=20270205tor"></script>
-  <script src="ui-truchet.js?v=20270205tor"></script>
-  <script src="ui-net-readout.js?v=20270205tor"></script>
-  <script src="ui-net-art.js?v=20270205tor"></script>
-  <script src="ui-net.js?v=20270205tor"></script>
-  <script src="ui-farbe.js?v=20270205tor"></script>
-  <script src="ui-rail.js?v=20270205tor"></script>
-  <script src="ui-lines.js?v=20270205tor"></script>
-  <script src="ui-export.js?v=20270205tor"></script>
-  <script src="export-meta.js?v=20270205tor"></script>
+  <script src="vendor/p5-1.9.0.js?v=20270208lnk"></script>
+  <script src="core/forms.js?v=20270208lnk"></script>
+  <script src="core/state.js?v=20270208lnk"></script>
+  <script src="core/symmetry.js?v=20270208lnk"></script>
+  <script src="core/curves.js?v=20270208lnk"></script>
+  <script src="core/netwarp.js?v=20270208lnk"></script>
+  <script src="core/tiling.js?v=20270208lnk"></script>
+  <script src="core/faces.js?v=20270208lnk"></script>
+  <script src="core/orbits.js?v=20270208lnk"></script>
+  <script src="core/glossary.js?v=20270208lnk"></script>
+  <script src="core/catalog.js?v=20270208lnk"></script>
+  <script src="core/signature.js?v=20270208lnk"></script>
+  <script src="core/color.js?v=20270208lnk"></script>
+  <script src="core/facecolor.js?v=20270208lnk"></script>
+  <script src="core/farborgel-bridge.js?v=20270208lnk"></script>
+  <script src="core/export.js?v=20270208lnk"></script>
+  <script src="core/anim-export.js?v=20270208lnk"></script>
+  <script src="core/symmetry-toggles.js?v=20270208lnk"></script>
+  <script src="core/spatial-morph.js?v=20270208lnk"></script>
+  <script src="core/spatial-morph-render.js?v=20270208lnk"></script>
+  <script src="core/truchet.js?v=20270208lnk"></script>
+  <script src="core/session.js?v=20270208lnk"></script>
+  <script src="core/session-apply.js?v=20270208lnk"></script>
+  <script src="core/session-store.js?v=20270208lnk"></script>
+  <script src="core/session-writer.js?v=20270208lnk"></script>
+  <script src="ui-session-open.js?v=20270208lnk"></script>
+  <script src="core/pointer-tap.js?v=20270208lnk"></script>
+  <script src="core/pick-node.js?v=20270208lnk"></script>
+  <script src="sketch.js?v=20270208lnk"></script>
+  <script src="nav.js?v=20270208lnk"></script>
+  <script src="ui-i18n.js?v=20270208lnk"></script>
+  <script src="ui.js?v=20270208lnk"></script>
+  <script src="ui-mode.js?v=20270208lnk"></script>
+  <script src="ui-form.js?v=20270208lnk"></script>
+  <script src="ui-layer.js?v=20270208lnk"></script>
+  <script src="ui-timeline.js?v=20270208lnk"></script>
+  <script src="ui-layers.js?v=20270208lnk"></script>
+  <script src="ui-open-file.js?v=20270208lnk"></script>
+  <script src="ui-morph.js?v=20270208lnk"></script>
+  <script src="ui-truchet.js?v=20270208lnk"></script>
+  <script src="ui-net-readout.js?v=20270208lnk"></script>
+  <script src="ui-net-art.js?v=20270208lnk"></script>
+  <script src="ui-net.js?v=20270208lnk"></script>
+  <script src="ui-farbe.js?v=20270208lnk"></script>
+  <script src="ui-rail.js?v=20270208lnk"></script>
+  <script src="ui-lines.js?v=20270208lnk"></script>
+  <script src="ui-export.js?v=20270208lnk"></script>
+  <script src="export-meta.js?v=20270208lnk"></script>
   <!-- The phone layout (phone layout, commit 1a): the DATA, then the ENGINE. Both load after every ui-*.js (the strips are built, the handlers are bound) and before the window load event, which is when p5 runs setup().
        The engine applies on the first 'tabchange' (nav.js, on DOMContentLoaded) and re-parents existing controls below 768px; see ui-phone.js. -->
   <!-- Commit 2 (the Farbe tab): the chip view of the face trails (the "Spuren" sub-tab). It reads the hidden model #face-colors-list and makes #ph-trail-chips / #ph-trail-stepper in a hidden holder; the engine moves them
        into the panel. It must load after ui-farbe.js (UI.onSync order: the model rows are rebuilt first) and before ui-phone-config.js. -->
-  <script src="ui-phone-chips.js?v=20270205tor"></script>
-  <script src="ui-phone-timeline.js?v=20270205tor"></script>
-  <script src="ui-phone-pairing.js?v=20270205tor"></script>
-  <script src="ui-phone-config.js?v=20270205tor"></script>
-  <script src="ui-phone.js?v=20270205tor"></script>
+  <script src="ui-phone-chips.js?v=20270208lnk"></script>
+  <script src="ui-phone-timeline.js?v=20270208lnk"></script>
+  <script src="ui-phone-pairing.js?v=20270208lnk"></script>
+  <script src="ui-phone-config.js?v=20270208lnk"></script>
+  <script src="ui-phone.js?v=20270208lnk"></script>
   <!-- Group D Phase B4: exposes window.farborgelBuildHarmonySelection (core/farborgel-selection.mjs)
        for ui-farbe.js/sketch.js (classic scripts) to call - a module script coexists fine with the
        classic p5-bootstrap scripts above (real-browser verified, no conflicts). -->
-  <script type="module" src="core/farborgel-selection.mjs?v=20270205tor"></script>
+  <script type="module" src="core/farborgel-selection.mjs?v=20270208lnk"></script>
+  <!-- Task 327: the equal-lightness step (window.farborgelMatchLightness); a second module entry, its imports are in the map above. -->
+  <script type="module" src="color-harmony/ui/LightnessMatch.mjs?v=20270208lnk"></script>
   <!-- Dark Mode toggle removed from UI - body never gets the .dark class,
        so the app stays permanently in Light Mode (the var(--background)/
        var(--text) defaults in :root). The body.dark CSS variable overrides

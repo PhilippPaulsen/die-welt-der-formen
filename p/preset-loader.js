@@ -9,7 +9,9 @@
  *   key 'wof:session' = JSON { v: 1, href: origin + pathname + search of the Studio URL (no hash), at: ms, snapshot: <the session JSON text> }.
  *
  * Work in the tab: if this tab's autosave holds work (a line or a layer) that is not an unchanged preset, nothing is written or removed before the visitor has chosen.
- * "Unchanged preset" = equal to ANY preset of the manifest after removing what the Studio derives when it writes an autosave: savedAt, settings.symmetryCategory and
+ * The start page's views (ansichten/, website-owned, not part of the Studio copy) use the same stubs and the same path: their data-file is "../../ansichten/<slug>.session.json",
+ * relative to studio/presets/, so that a stale cached copy of this file still finds them. Their manifest is ansichten/manifest.json.
+ * "Unchanged preset" = equal to ANY preset of either manifest (presets and views) after removing what the Studio derives when it writes an autosave: savedAt, settings.symmetryCategory and
  * symmetryFold (the inverse of settings.symmetryMode, which stays compared), and base.facePalette when it is null or exactly the default gray palette
  * {ruleId: 'max-contrast-gray', idx: [0], overrides: []} (any other palette still counts). Every real edit (a line, the symmetry, the net, a colour) still differs.
  *   "keep my work"  -> back to the Studio URL the autosave belongs to (it restores unchanged);
@@ -111,10 +113,15 @@
       function isUnchangedPreset(snapshotText) {
         var mine = essence(snapshotText);
         if (mine === null) return Promise.resolve(false);
-        return deps.fetchText(dir + 'manifest.json').then(function (mt) {
-          var files = JSON.parse(mt).presets.map(function (p) { return p.file; });
-          return Promise.all(files.map(function (f) { return deps.fetchText(dir + f).then(essence, function () { return null; }); }));
-        }).then(function (all) { return all.indexOf(mine) >= 0; }, function () { return false; });
+        var views = deps.base.replace(/\/?$/, '/') + '../ansichten/';
+        // one manifest's session files as essences; a manifest that cannot be read gives none (never "unchanged" by guess)
+        function essences(folder, key) {
+          return deps.fetchText(folder + 'manifest.json').then(function (mt) {
+            var files = JSON.parse(mt)[key].map(function (p) { return p.file; });
+            return Promise.all(files.map(function (f) { return deps.fetchText(folder + f).then(essence, function () { return null; }); }));
+          }).then(null, function () { return []; });
+        }
+        return Promise.all([essences(dir, 'presets'), essences(views, 'views')]).then(function (all) { return all[0].concat(all[1]).indexOf(mine) >= 0; });
       }
       return deps.fetchText(dir + deps.file).then(function (presetText) {
         if (!storage) { deps.ui.fail('fail'); return; }
